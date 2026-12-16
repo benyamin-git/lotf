@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { Outlet, useMatch } from 'react-router'
+import { usePullToRefresh } from '../data/usePullToRefresh'
 import { useI18n } from '../i18n'
 import { AppHeader } from '../ui/AppHeader'
 import { BottomPill } from '../ui/BottomPill'
+import { useRefreshControl } from './RefreshProvider'
 
 export interface AppShellProps {
   avatar?: ReactNode
@@ -11,6 +13,8 @@ export interface AppShellProps {
 
 export function AppShell({ avatar, onAvatarClick }: AppShellProps) {
   const { t } = useI18n()
+  const { refresh } = useRefreshControl()
+  const pullHandlers = usePullToRefresh(refresh)
   const profileMatch = useMatch('/people/:id')
   return (
     <div className="app-shell">
@@ -26,7 +30,7 @@ export function AppShell({ avatar, onAvatarClick }: AppShellProps) {
           <AppHeader avatar={avatar} onAvatarClick={onAvatarClick} />
         )}
       </div>
-      <main className="content">
+      <main className="content" {...pullHandlers}>
         <Outlet />
       </main>
       <BottomPill />

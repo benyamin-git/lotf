@@ -20,13 +20,18 @@ type Mode = 'list' | 'pin' | 'new'
 export interface ProfileSwitcherSheetProps {
   open: boolean
   onClose: () => void
+  initialMode?: Mode
 }
 
-export function ProfileSwitcherSheet({ open, onClose }: ProfileSwitcherSheetProps) {
+export function ProfileSwitcherSheet({
+  open,
+  onClose,
+  initialMode = 'list',
+}: ProfileSwitcherSheetProps) {
   const { t } = useI18n()
   const navigate = useNavigate()
   const { serverUrl, deviceToken, activeProfileId, setActiveProfile, changeServer } = useSession()
-  const [mode, setMode] = useState<Mode>('list')
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [profiles, setProfiles] = useState<ProfilePickerItem[] | null>(null)
   const [listErrorKey, setListErrorKey] = useState<TranslationKey | null>(null)
   const [selected, setSelected] = useState<ProfilePickerItem | null>(null)

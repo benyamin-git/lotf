@@ -23,7 +23,8 @@ export function FeedCard({
   const fromName = tx.from.displayName ?? t('member.removed')
   const toName = tx.to.displayName ?? t('member.removed')
   const isReversal = tx.reversesTransactionId !== null
-  const isReversed = tx.reversedByTransactionId !== null
+  const reversal = linkedTransaction?.id === tx.reversedByTransactionId ? linkedTransaction : null
+  const isReversed = reversal !== null && reversal.confirmedAt !== null
 
   let links: ReactNode = null
   if (isReversal) {
@@ -44,7 +45,6 @@ export function FeedCard({
       </div>
     )
   } else if (isReversed) {
-    const reversal = linkedTransaction?.id === tx.reversedByTransactionId ? linkedTransaction : null
     const dateText = reversal ? (formatDateTime(reversal.createdAt).split(' · ')[0] ?? '') : ''
     links = (
       <div className="feed-links">

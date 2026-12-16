@@ -1,16 +1,15 @@
 import { useCallback, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { RefreshProvider } from './app/RefreshProvider'
 import { SessionProvider, useSession } from './app/SessionProvider'
 import { AppShell } from './app/AppShell'
-import {
-  HistoryPlaceholder,
-  PeoplePlaceholder,
-  ProfilePlaceholder,
-  SettingsPlaceholder,
-} from './app/placeholder-pages'
+import { HistoryPage } from './features/history/HistoryPage'
 import { HomePage } from './features/home/HomePage'
 import { OnboardingWizard } from './features/onboarding/OnboardingWizard'
+import { PeoplePage } from './features/people/PeoplePage'
+import { ProfilePage } from './features/profile/ProfilePage'
 import { ProfileSwitcherSheet } from './features/profiles/ProfileSwitcherSheet'
+import { SettingsPage } from './features/settings/SettingsPage'
 import { useI18n } from './i18n'
 import { ProfileAvatar } from './ui/ProfileAvatar'
 
@@ -54,14 +53,14 @@ function AuthenticatedShell() {
       />
     ) : undefined
   return (
-    <>
+    <RefreshProvider>
       <AppShell
         key={activeProfileId ?? 'none'}
         avatar={avatar}
         onAvatarClick={() => setSwitcherOpen(true)}
       />
       {switcherOpen ? <ProfileSwitcherSheet open onClose={closeSwitcher} /> : null}
-    </>
+    </RefreshProvider>
   )
 }
 
@@ -78,10 +77,10 @@ function AppGate() {
     <Routes>
       <Route element={<AuthenticatedShell />}>
         <Route path="/home" element={<HomePage />} />
-        <Route path="/people" element={<PeoplePlaceholder />} />
-        <Route path="/people/:id" element={<ProfilePlaceholder />} />
-        <Route path="/history" element={<HistoryPlaceholder />} />
-        <Route path="/settings" element={<SettingsPlaceholder />} />
+        <Route path="/people" element={<PeoplePage />} />
+        <Route path="/people/:id" element={<ProfilePage />} />
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Route>
     </Routes>

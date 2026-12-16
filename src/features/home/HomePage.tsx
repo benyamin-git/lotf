@@ -3,6 +3,7 @@ import { ArrowDownToLine, ArrowLeftRight } from 'lucide-react'
 import type { HomeResponse } from '../../../shared/types'
 import { ApiError, fetchHome } from '../../api/client'
 import { useSession } from '../../app/SessionProvider'
+import { useRegisterRefresh } from '../../app/RefreshProvider'
 import { useCachedResource } from '../../data/useCachedResource'
 import { useI18n } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
@@ -31,6 +32,7 @@ export function HomePage() {
     'home',
     load,
   )
+  useRegisterRefresh(refetch)
 
   useEffect(() => {
     if (error instanceof ApiError && error.status === 401 && error.code === 'UNAUTHORIZED') {
