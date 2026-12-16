@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lotf network diagnostic</title>
+    <style>
+      body {
+        background: #0b0d10;
+        color: #e6e8eb;
+        font:
+          16px/1.5 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        margin: 0;
+        padding: 20px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 8px;
+      }
+      p {
+        color: #9aa4b2;
+        margin: 0 0 16px;
+      }
+      button {
+        width: 100%;
+        padding: 16px;
+        font-size: 18px;
+        border-radius: 12px;
+        border: 0;
+        background: #3b82f6;
+        color: #fff;
+        font-weight: 700;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      pre {
+        margin-top: 16px;
+        padding: 12px;
+        background: #11151b;
+        border: 1px solid #1f2933;
+        border-radius: 12px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Lotf upload diagnostic</h1>
+    <p>
+      Tests upload sizes from this phone to the Lotf server. Results are also reported to the server
+      logs automatically.
+    </p>
+    <button id="run">Run diagnostic</button>
+    <pre id="out">Waiting…</pre>
+    <script>
+      const SERVER = 'https://lotf-api.benyaminprotonmail.workers.dev'
+      const out = document.getElementById('out')
+      const runButton = document.getElementById('run')
+      const lines = []
+      function log(line) {
+        lines.push(line)
+        out.textContent = lines.join('\n')
+      }
+      async function report(tag, line) {
+        try {
+          await fetch(`${SERVER}/api/health?diag=${encodeURIComponent(tag + '|' + line)}`, {
+            cache: 'no-store',
+          })
+        } catch {}
+      }
+      async function timed(label, size, contentType) {
+        const body = JSON.stringify({ pad: 'x'.repeat(Math.max(0, size - 12)) })
+        const bytes = new Blob([body]).size
+        const started = performance.now()
+        let outcome
+        try {
+          const res = await fetch(`${SERVER}/api/health`, {
+            method: 'POST',
+            headers: { 'Content-Type': contentType },
+            body,
+            signal: AbortSignal.timeout(10000),
+          })
+          const text = await res.text()
+          outcome = `HTTP ${res.status} ${text.slice(0, 80)}`
+        } catch (error) {
+          outcome = `FAIL ${error && error.name} ${error && error.message}`
+        }
+        const ms = Math.round(performance.now() - started)
+        const line = `${label} ${contentType} ${bytes}B -> ${outcome} (${ms}ms)`
+        log(line)
+        await report(label, line)
+        return outcome.startsWith('HTTP 200')
+      }
+      async function run() {
+        runButton.disabled = true
+        lines.length = 0
+        const tiny = await timed('json-128', 128, 'application/json')
+        if (!tiny) {
+          log('Tiny JSON POST failed; skipping larger sizes.')
+          await report('done', 'aborted-tiny-failed')
+          runButton.disabled = false
+          return
+        }
+        const results = []
+        for (const size of [1024, 4096, 8192, 16384, 32768, 65536, 131072]) {
+          const ok = await timed(`json-${size}`, size, 'application/json')
+          results.push({ size, ok })
+        }
+        for (const size of [16384, 131072, 524288]) {
+          await timed(`text-${size}`, size, 'text/plain')
+        }
+        const okSizes = results.filter((r) => r.ok).map((r) => r.size)
+        const chunk = Math.min(8192, okSizes.length ? okSizes[okSizes.length - 1] : 0)
+        if (chunk >= 1024) {
+          let passed = 0
+          let failedAt = 0
+          for (let index = 0; index < 12; index += 1) {
+            if (await timed(`chunk-${index}`, chunk, 'application/json')) passed += 1
+            else {
+              failedAt = index
+              break
+            }
+          }
+          log(
+            `chunk-summary ${passed}/12 at ${chunk}B each${failedAt ? ` (failed at #${failedAt})` : ''}`,
+          )
+          await report('chunks', `${passed}/12 at ${chunk}B`)
+        }
+        log('Done.')
+        await report('done', 'done')
+        runButton.disabled = false
+      }
+      runButton.addEventListener('click', run)
+    </script>
+  </body>
+</html>
