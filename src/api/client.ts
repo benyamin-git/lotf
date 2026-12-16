@@ -315,8 +315,8 @@ async function blobToBase64(blob: Blob): Promise<string> {
   return btoa(binary)
 }
 
-const AVATAR_REQUEST_TIMEOUT_MS = 7000
-const AVATAR_REQUEST_ATTEMPTS = 4
+const AVATAR_REQUEST_TIMEOUT_MS = 4000
+const AVATAR_REQUEST_ATTEMPTS = 5
 const AVATAR_RETRY_BASE_MS = 300
 
 function sleep(ms: number): Promise<void> {

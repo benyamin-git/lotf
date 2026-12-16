@@ -45,14 +45,6 @@ app.use(
 )
 
 app.get('/api/health', (c) => c.json({ ok: true }))
-app.post('/api/health', async (c) => {
-  const maxBytes = 2_000_000
-  const declared = Number(c.req.header('content-length') ?? '0')
-  if (declared > maxBytes) return c.json({ ok: false, error: 'TOO_LARGE' }, 413)
-  const body = await c.req.text()
-  if (body.length > maxBytes) return c.json({ ok: false, error: 'TOO_LARGE' }, 413)
-  return c.json({ ok: true, bytes: body.length })
-})
 
 app.post('/api/auth/unlock', handleUnlock)
 
