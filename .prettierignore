@@ -1,0 +1,12 @@
+/.superpowers/
+/docs/superpowers/
+/docs/mockups/
+/dist/
+/dev-dist/
+/coverage/
+/src-tauri/target/
+/src-tauri/gen/
+/release/
+/test-results/
+/playwright-report/
+/package-lock.json

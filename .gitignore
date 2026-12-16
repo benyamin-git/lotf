@@ -13,3 +13,13 @@ target
 src-tauri/target
 .DS_Store
 .ai-state
+.wrangler/
+.dev.vars
+test-results/
+playwright-report/
+release/
+src-tauri/target/
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+dist-ssr/
+.superpowers/

@@ -1,0 +1,79 @@
+/* Lotf design tokens — OLED only, blue accent, glass always on. */
+:root {
+  color-scheme: dark;
+
+  /* surfaces and text */
+  --canvas: #0b0b0d;
+  --frame-border: #2a2a30;
+  --bg: #000000;
+  --surface-1: #060606;
+  --surface-2: #0a0a0a;
+  --surface-3: #0e0e0e;
+  --surface-4: #121212;
+  --surface-5: #161616;
+  --on-surface: #e7e7e7;
+  --text-2: #a5a5a5;
+  --text-body: #c6c6c6;
+  --outline: #6c6c6c;
+  --outline-variant: #232323;
+  --outline-soft: #171717;
+
+  /* primary and status */
+  --primary: #7daeec;
+  --on-primary: #00284a;
+  --primary-surface: #0a1019;
+  --primary-line: #25384f;
+  --profit: #6dd58c;
+  --loss: #ffb4ab;
+  --warning: #ffdf9e;
+  --scrim: rgba(0, 0, 0, 0.68);
+
+  /* glass panels and controls */
+  --glass-panel: rgba(20, 20, 20, 0.14);
+  --glass-sheet: rgba(20, 20, 20, 0.14);
+  --glass-menu: rgba(20, 20, 20, 0.68);
+  --glass-panel-sub: rgba(10, 10, 10, 0.1);
+  --glass-tint: rgba(255, 255, 255, 0.06);
+  --glass-tile: rgba(255, 255, 255, 0.06);
+  --glass-hover: rgba(45, 45, 45, 0.26);
+  --glass-sheen: rgba(255, 255, 255, 0.03);
+  --glass-sheen-sub: rgba(255, 255, 255, 0.025);
+  --glass-edge: rgba(255, 255, 255, 0.07);
+  --glass-control-sheen: rgba(255, 255, 255, 0.18);
+  --glass-control-sheen-soft: rgba(255, 255, 255, 0.055);
+  --glass-control-edge: rgba(255, 255, 255, 0.25);
+  --glass-control-shade: rgba(0, 0, 0, 0.42);
+  --glass-lift: 0 14px 36px rgba(0, 0, 0, 0.22);
+  --glass-sub-lift: 0 2px 10px rgba(0, 0, 0, 0.12);
+  --glass-blur: 9px;
+  --glass-field: rgba(10, 10, 10, 0.1);
+
+  /* glassy chrome: top bar and bottom pill */
+  --glass-chrome: rgba(22, 25, 32, 0.4);
+  --glass-chrome-blur: 18px;
+  --glass-chrome-sheen: rgba(255, 255, 255, 0.12);
+  --glass-chrome-sheen-soft: rgba(255, 255, 255, 0.02);
+  --glass-chrome-edge: rgba(255, 255, 255, 0.17);
+  --glass-chrome-border: rgba(255, 255, 255, 0.14);
+  --glass-chrome-shade: rgba(0, 0, 0, 0.38);
+  --glass-chrome-lift: 0 10px 28px rgba(0, 0, 0, 0.44), 0 2px 8px rgba(0, 0, 0, 0.24);
+
+  /* backdrop */
+  --backdrop-pool-a: rgba(125, 174, 236, 0.141);
+  --backdrop-pool-b: rgba(125, 174, 236, 0.05);
+  --backdrop-vignette: radial-gradient(
+    circle 75vmax at 50% 46%,
+    transparent 55%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+  --backdrop-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --backdrop-noise-opacity: 0.03;
+
+  /* fonts */
+  --font-app-latin:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --font-app-fa: 'Vazirmatn Variable', 'Vazirmatn', 'JetBrains Mono Variable', Tahoma, sans-serif;
+  --font-system:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Arabic', sans-serif;
+}

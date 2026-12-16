@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/vazirmatn';
+@import './tokens.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--on-surface);
+  font-family: var(--font-app-latin);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[lang='fa'] {
+  font-family: var(--font-app-fa);
+}
+
+:root[data-font='system'],
+:root[data-font='system'] body {
+  font-family: var(--font-system);
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.app-frame {
+  max-width: 390px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
