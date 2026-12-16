@@ -1,5 +1,6 @@
 export const en = {
   'app.name': 'Lotf',
+  'brand.mark': 'L',
 
   'nav.home': 'Home',
   'nav.people': 'People',
@@ -166,6 +167,7 @@ export const en = {
   'feed.reversed': 'Reversed',
   'feed.reversal': 'Reversal',
   'feed.route': '{from} → {to}',
+  'feed.connector': '→',
 
   'people.title': 'People',
   'people.subtitle': '{count} members · relative to you',

@@ -2,6 +2,7 @@ import type { TranslationKey } from './en'
 
 export const fa: Record<TranslationKey, string> = {
   'app.name': 'لطف',
+  'brand.mark': 'ل',
 
   'nav.home': 'خانه',
   'nav.people': 'افراد',
@@ -168,6 +169,7 @@ export const fa: Record<TranslationKey, string> = {
   'feed.reversed': 'برگشت‌خورده',
   'feed.reversal': 'برگشت',
   'feed.route': '{from} به {to}',
+  'feed.connector': 'به',
 
   'people.title': 'افراد',
   'people.subtitle': '{count} عضو · نسبت به تو',
