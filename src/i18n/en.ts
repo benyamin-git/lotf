@@ -116,6 +116,7 @@ export const en = {
   'action.cancel': 'Cancel',
   'action.dismiss': 'Cancel',
   'action.close': 'Close',
+  'action.retry': 'Retry',
   'action.save': 'Save changes',
   'action.saving': 'Saving…',
 

@@ -11,8 +11,8 @@ import type {
   AvatarUploadResponse,
   ProfilePickerItem,
   ProfilesResponse,
-  ProfileSummary,
   UnlockResponse,
+  UpdateMeResponse,
 } from '../../shared/types'
 import { displayNameKey } from '../../shared/validation'
 import { constantTimeEqual, hashPin, issueDeviceToken, issueProfileToken, verifyPin } from '../auth'
@@ -186,7 +186,7 @@ export async function handlePatchMe(c: Context<AppEnv>): Promise<Response> {
     if (isUniqueNameError(error)) throw nameTaken()
     throw error
   }
-  const body: { profile: ProfileSummary } = {
+  const body: UpdateMeResponse = {
     profile: toProfileSummary({
       ...profile,
       display_name: nextName,

@@ -150,6 +150,10 @@ export interface OkResponse {
   ok: true
 }
 
+export interface UpdateMeResponse {
+  profile: ProfileSummary
+}
+
 export interface AvatarUploadResponse {
   hasAvatar: true
   updatedAt: string

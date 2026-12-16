@@ -118,6 +118,7 @@ export const fa: Record<TranslationKey, string> = {
   'action.cancel': 'لغو',
   'action.dismiss': 'انصراف',
   'action.close': 'بستن',
+  'action.retry': 'تلاش دوباره',
   'action.save': 'ذخیره تغییرات',
   'action.saving': 'در حال ذخیره…',
 
