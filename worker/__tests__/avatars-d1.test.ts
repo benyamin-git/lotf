@@ -103,4 +103,52 @@ describe('avatars without R2 (D1 fallback)', () => {
       .first<{ count: number }>()
     expect(count?.count).toBe(1)
   })
+
+  it('accepts JSON base64 avatar uploads (WebView-friendly POST)', async () => {
+    const unlock = await request('/api/auth/unlock', {
+      method: 'POST',
+      body: JSON.stringify({ code: GROUP_CODE }),
+    })
+    const { deviceToken } = await json<{ deviceToken: string }>(unlock)
+    const created = await json<{ profile: { id: string }; profileToken: string }>(
+      await request(
+        '/api/profiles',
+        { method: 'POST', body: JSON.stringify({ displayName: 'Nima', pin: '1234' }) },
+        deviceToken,
+      ),
+    )
+    const id = created.profile.id
+    const bytes = new Uint8Array([82, 73, 70, 70, 5, 6, 7, 8])
+    const dataBase64 = Buffer.from(bytes).toString('base64')
+
+    const upload = await request(
+      '/api/me/avatar',
+      {
+        method: 'POST',
+        body: JSON.stringify({ contentType: 'image/webp', dataBase64 }),
+      },
+      created.profileToken,
+    )
+    expect(upload.status).toBe(200)
+    expect(await json<{ hasAvatar: boolean }>(upload)).toMatchObject({ hasAvatar: true })
+
+    const fetched = await request(`/api/profiles/${id}/avatar`, {}, deviceToken)
+    expect(fetched.status).toBe(200)
+    expect(fetched.headers.get('content-type')).toBe('image/webp')
+    expect(new Uint8Array(await fetched.arrayBuffer())).toEqual(bytes)
+
+    const badType = await request(
+      '/api/me/avatar',
+      { method: 'POST', body: JSON.stringify({ contentType: 'image/gif', dataBase64 }) },
+      created.profileToken,
+    )
+    expect(badType.status).toBe(415)
+
+    const badData = await request(
+      '/api/me/avatar',
+      { method: 'POST', body: JSON.stringify({ contentType: 'image/png', dataBase64: '!!!' }) },
+      created.profileToken,
+    )
+    expect(badData.status).toBe(400)
+  })
 })

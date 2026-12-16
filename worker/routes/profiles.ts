@@ -1,4 +1,5 @@
 import type { Context } from 'hono'
+import { z } from 'zod'
 import {
   createProfileSchema,
   changePinSchema,
@@ -37,6 +38,10 @@ export const PIN_WINDOW_SECONDS = 300
 const MAX_AVATAR_BYTES = 1_000_000
 const AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const D1_AVATAR_KEY = 'd1'
+const avatarJsonSchema = z.object({
+  contentType: z.string(),
+  dataBase64: z.string().min(1).max(1_400_000),
+})
 
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = ''
@@ -55,6 +60,46 @@ function base64ToBytes(value: string): Uint8Array<ArrayBuffer> {
     bytes[index] = binary.charCodeAt(index)
   }
   return bytes
+}
+
+async function saveAvatar(
+  db: D1Database,
+  avatars: R2Bucket | undefined,
+  profileId: string,
+  bytes: Uint8Array,
+  contentType: string,
+  updatedAt: string,
+): Promise<void> {
+  if (avatars) {
+    const key = `avatars/${profileId}`
+    await avatars.put(key, bytes, { httpMetadata: { contentType } })
+    await db.batch([
+      db
+        .prepare(
+          'UPDATE profiles SET avatar_key = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?',
+        )
+        .bind(key, updatedAt, updatedAt, profileId),
+      db.prepare('DELETE FROM avatars WHERE profile_id = ?').bind(profileId),
+    ])
+    return
+  }
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO avatars (profile_id, content_type, data_base64, updated_at)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(profile_id) DO UPDATE SET
+           content_type = excluded.content_type,
+           data_base64 = excluded.data_base64,
+           updated_at = excluded.updated_at`,
+      )
+      .bind(profileId, contentType, bytesToBase64(bytes), updatedAt),
+    db
+      .prepare(
+        'UPDATE profiles SET avatar_key = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?',
+      )
+      .bind(D1_AVATAR_KEY, updatedAt, updatedAt, profileId),
+  ])
 }
 
 function nameTaken(): ApiError {
@@ -158,37 +203,31 @@ export async function handleUploadAvatar(c: Context<AppEnv>): Promise<Response> 
   }
   const db = c.env.DB
   const updatedAt = new Date().toISOString()
-  const avatars = c.env.AVATARS
-  if (avatars) {
-    const key = `avatars/${profile.id}`
-    await avatars.put(key, body, { httpMetadata: { contentType } })
-    await db.batch([
-      db
-        .prepare(
-          'UPDATE profiles SET avatar_key = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?',
-        )
-        .bind(key, updatedAt, updatedAt, profile.id),
-      db.prepare('DELETE FROM avatars WHERE profile_id = ?').bind(profile.id),
-    ])
-  } else {
-    await db.batch([
-      db
-        .prepare(
-          `INSERT INTO avatars (profile_id, content_type, data_base64, updated_at)
-           VALUES (?, ?, ?, ?)
-           ON CONFLICT(profile_id) DO UPDATE SET
-             content_type = excluded.content_type,
-             data_base64 = excluded.data_base64,
-             updated_at = excluded.updated_at`,
-        )
-        .bind(profile.id, contentType, bytesToBase64(new Uint8Array(body)), updatedAt),
-      db
-        .prepare(
-          'UPDATE profiles SET avatar_key = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?',
-        )
-        .bind(D1_AVATAR_KEY, updatedAt, updatedAt, profile.id),
-    ])
+  await saveAvatar(db, c.env.AVATARS, profile.id, new Uint8Array(body), contentType, updatedAt)
+  const response: AvatarUploadResponse = { hasAvatar: true, updatedAt }
+  return c.json(response)
+}
+
+export async function handleUploadAvatarJson(c: Context<AppEnv>): Promise<Response> {
+  const profile = c.get('profile')
+  if (!profile) throw new ApiError(401, 'UNAUTHORIZED', 'Profile unlock required')
+  const data = await parseJson(c, avatarJsonSchema)
+  const contentType = data.contentType.split(';')[0]?.trim().toLowerCase() ?? ''
+  if (!AVATAR_TYPES.has(contentType)) {
+    throw new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Avatar must be JPEG, PNG or WebP')
   }
+  let bytes: Uint8Array<ArrayBuffer>
+  try {
+    bytes = base64ToBytes(data.dataBase64)
+  } catch {
+    throw new ApiError(400, 'INVALID_BODY', 'Avatar data is invalid')
+  }
+  if (bytes.byteLength === 0) throw new ApiError(400, 'INVALID_BODY', 'Avatar image is empty')
+  if (bytes.byteLength > MAX_AVATAR_BYTES) {
+    throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Avatar must be at most 1 MB')
+  }
+  const updatedAt = new Date().toISOString()
+  await saveAvatar(c.env.DB, c.env.AVATARS, profile.id, bytes, contentType, updatedAt)
   const response: AvatarUploadResponse = { hasAvatar: true, updatedAt }
   return c.json(response)
 }

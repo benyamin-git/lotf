@@ -302,29 +302,28 @@ export function changeProfilePin(
   })
 }
 
+async function blobToBase64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  let binary = ''
+  const chunk = 0x8000
+  for (let offset = 0; offset < bytes.length; offset += chunk) {
+    for (const byte of bytes.subarray(offset, offset + chunk)) {
+      binary += String.fromCharCode(byte)
+    }
+  }
+  return btoa(binary)
+}
+
 export async function uploadAvatar(
   serverUrl: string,
   profileToken: string,
   blob: Blob,
 ): Promise<AvatarUploadResponse> {
-  let response: Response
-  try {
-    response = await fetch(`${serverUrl}/api/me/avatar`, {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${profileToken}`,
-        'Content-Type': blob.type || 'image/jpeg',
-        Accept: 'application/json',
-      },
-      body: blob,
-    })
-  } catch (error) {
-    throw new ApiError(0, 'NETWORK_ERROR', error instanceof Error ? error.message : 'Network error')
-  }
-  if (!response.ok) throw await parseError(response)
-  try {
-    return (await response.json()) as AvatarUploadResponse
-  } catch {
-    throw new ApiError(response.status, 'INVALID_RESPONSE', 'Invalid server response')
-  }
+  const contentType = blob.type || 'image/jpeg'
+  const dataBase64 = await blobToBase64(blob)
+  return request<AvatarUploadResponse>(serverUrl, '/api/me/avatar', {
+    method: 'POST',
+    token: profileToken,
+    body: { contentType, dataBase64 },
+  })
 }

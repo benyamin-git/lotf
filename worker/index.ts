@@ -28,6 +28,7 @@ import {
   handleUnlock,
   handleUnlockProfilePin,
   handleUploadAvatar,
+  handleUploadAvatarJson,
 } from './routes/profiles'
 
 const app = new Hono<AppEnv>()
@@ -51,6 +52,7 @@ app.post('/api/profiles/:id/pin', requireDevice, handleUnlockProfilePin)
 app.get('/api/profiles/:id/avatar', requireAny, handleGetAvatar)
 
 app.put('/api/me/avatar', requireProfile, handleUploadAvatar)
+app.post('/api/me/avatar', requireProfile, handleUploadAvatarJson)
 app.patch('/api/me', requireProfile, handlePatchMe)
 app.post('/api/me/pin', requireProfile, handleChangePin)
 

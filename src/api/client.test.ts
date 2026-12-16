@@ -143,10 +143,13 @@ describe('request helpers and error mapping', () => {
     await uploadAvatar('https://lotf.example', 'profile-token', blob)
     const [avatarUrl, avatarInit] = uploadFetch.mock.calls[0] as [string, RequestInit]
     expect(avatarUrl).toBe('https://lotf.example/api/me/avatar')
-    expect(avatarInit.method).toBe('PUT')
+    expect(avatarInit.method).toBe('POST')
     const headers = new Headers(avatarInit.headers)
     expect(headers.get('Authorization')).toBe('Bearer profile-token')
-    expect(headers.get('Content-Type')).toBe('image/webp')
-    expect(avatarInit.body).toBe(blob)
+    expect(headers.get('Content-Type')).toBe('application/json')
+    expect(JSON.parse(avatarInit.body as string)).toEqual({
+      contentType: 'image/webp',
+      dataBase64: 'AQID',
+    })
   })
 })
