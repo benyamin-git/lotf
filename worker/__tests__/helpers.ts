@@ -33,6 +33,7 @@ export async function resetDb(): Promise<void> {
     env.DB.prepare('DELETE FROM transactions'),
     env.DB.prepare('DELETE FROM requests'),
     env.DB.prepare('DELETE FROM rate_limits'),
+    env.DB.prepare('DELETE FROM avatars'),
     env.DB.prepare('DELETE FROM profiles'),
   ])
 }

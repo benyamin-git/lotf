@@ -36,6 +36,26 @@ export const PIN_WINDOW_SECONDS = 300
 
 const MAX_AVATAR_BYTES = 1_000_000
 const AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+const D1_AVATAR_KEY = 'd1'
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = ''
+  const chunk = 0x8000
+  for (let offset = 0; offset < bytes.length; offset += chunk) {
+    const part = bytes.subarray(offset, offset + chunk)
+    for (const byte of part) binary += String.fromCharCode(byte)
+  }
+  return btoa(binary)
+}
+
+function base64ToBytes(value: string): Uint8Array<ArrayBuffer> {
+  const binary = atob(value)
+  const bytes = new Uint8Array(new ArrayBuffer(binary.length))
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index)
+  }
+  return bytes
+}
 
 function nameTaken(): ApiError {
   return new ApiError(409, 'NAME_TAKEN', 'That display name is already taken')
@@ -136,37 +156,72 @@ export async function handleUploadAvatar(c: Context<AppEnv>): Promise<Response> 
   if (body.byteLength > MAX_AVATAR_BYTES) {
     throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Avatar must be at most 1 MB')
   }
-  const avatars = c.env.AVATARS
-  if (!avatars) {
-    throw new ApiError(503, 'AVATARS_UNAVAILABLE', 'Avatar uploads are not enabled on this server')
-  }
-  const key = `avatars/${profile.id}`
-  await avatars.put(key, body, { httpMetadata: { contentType } })
+  const db = c.env.DB
   const updatedAt = new Date().toISOString()
-  await c.env.DB.prepare(
-    'UPDATE profiles SET avatar_key = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?',
-  )
-    .bind(key, updatedAt, updatedAt, profile.id)
-    .run()
+  const avatars = c.env.AVATARS
+  if (avatars) {
+    const key = `avatars/${profile.id}`
+    await avatars.put(key, body, { httpMetadata: { contentType } })
+    await db.batch([
+      db
+        .prepare(
+          'UPDATE profiles SET avatar_key = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?',
+        )
+        .bind(key, updatedAt, updatedAt, profile.id),
+      db.prepare('DELETE FROM avatars WHERE profile_id = ?').bind(profile.id),
+    ])
+  } else {
+    await db.batch([
+      db
+        .prepare(
+          `INSERT INTO avatars (profile_id, content_type, data_base64, updated_at)
+           VALUES (?, ?, ?, ?)
+           ON CONFLICT(profile_id) DO UPDATE SET
+             content_type = excluded.content_type,
+             data_base64 = excluded.data_base64,
+             updated_at = excluded.updated_at`,
+        )
+        .bind(profile.id, contentType, bytesToBase64(new Uint8Array(body)), updatedAt),
+      db
+        .prepare(
+          'UPDATE profiles SET avatar_key = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?',
+        )
+        .bind(D1_AVATAR_KEY, updatedAt, updatedAt, profile.id),
+    ])
+  }
   const response: AvatarUploadResponse = { hasAvatar: true, updatedAt }
   return c.json(response)
 }
 
 export async function handleGetAvatar(c: Context<AppEnv>): Promise<Response> {
   const id = c.req.param('id') ?? ''
-  const row = await findProfileById(c.env.DB, id)
+  const db = c.env.DB
+  const row = await findProfileById(db, id)
   if (!row || row.removed_at !== null || !row.avatar_key) {
     throw new ApiError(404, 'NOT_FOUND', 'Avatar not found')
   }
   const avatars = c.env.AVATARS
-  if (!avatars) throw new ApiError(404, 'NOT_FOUND', 'Avatar not found')
-  const object = await avatars.get(row.avatar_key)
-  if (!object) throw new ApiError(404, 'NOT_FOUND', 'Avatar not found')
+  if (avatars && row.avatar_key !== D1_AVATAR_KEY) {
+    const object = await avatars.get(row.avatar_key)
+    if (object) {
+      const headers = new Headers()
+      headers.set('Content-Type', object.httpMetadata?.contentType ?? 'image/jpeg')
+      headers.set('Cache-Control', 'private, no-store')
+      headers.set('Content-Length', String(object.size))
+      return new Response(object.body, { status: 200, headers })
+    }
+  }
+  const stored = await db
+    .prepare('SELECT content_type, data_base64 FROM avatars WHERE profile_id = ?')
+    .bind(id)
+    .first<{ content_type: string; data_base64: string }>()
+  if (!stored) throw new ApiError(404, 'NOT_FOUND', 'Avatar not found')
+  const bytes = base64ToBytes(stored.data_base64)
   const headers = new Headers()
-  headers.set('Content-Type', object.httpMetadata?.contentType ?? 'image/jpeg')
+  headers.set('Content-Type', stored.content_type)
   headers.set('Cache-Control', 'private, no-store')
-  headers.set('Content-Length', String(object.size))
-  return new Response(object.body, { status: 200, headers })
+  headers.set('Content-Length', String(bytes.byteLength))
+  return new Response(bytes, { status: 200, headers })
 }
 
 export async function handlePatchMe(c: Context<AppEnv>): Promise<Response> {

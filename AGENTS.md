@@ -13,6 +13,7 @@ Approved mockups (2026-12-16): `docs/mockups/mockups.html`, shots in `docs/mocku
 - English LTR (Latin digits, Gregorian dates) + Persian RTL (Vazirmatn, Persian digits, Jalali dates). Language is wizard step 1, asked in English with English / فارسی cards only.
 - Relative balance tags are one word relative to the profile owner: `Owes` / `بدهی`, `Owed` / `طلب`, `Settled` / `تسویه`; People rows are relative to the viewer.
 - Ledger direction is debtor → creditor (`from` decreases, `to` increases); integer `T` only (1 T = 1,000 toman).
+- Profile photos use R2 `lotf-avatars` when the `AVATARS` binding is configured; without R2 they fall back to the D1 `avatars` table (`0002_avatars.sql`).
 - Reversals are full opposite-direction entries with an optional note; one active/confirmed reversal per original; reversal entries cannot be reversed; declined/cancelled items disappear from the app while D1 audit rows stay.
 - Brand mark is the `L` / `ل` monogram tile placeholder.
 - Android wrapper is `dev.benyamin.lotf` with a dark edge-to-edge Material3 theme, black adaptive icon background, and the ClyTrade-style release keystore/signing flow.

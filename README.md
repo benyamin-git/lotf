@@ -90,7 +90,7 @@ npx wrangler secret put GROUP_CODE    # use at least 24 random characters
 
 `GROUP_CODE` is the single shared secret; rotating it with `wrangler secret put GROUP_CODE` invalidates every device and profile token immediately.
 
-If R2 is not available on your Cloudflare account, remove the `r2_buckets` binding from `wrangler.jsonc` before deploying (or skip this step): the ledger works normally and avatar uploads return a clean `503` until you add the binding back. Profile photos are stored under `avatars/<profileId>` in `lotf-avatars` when R2 is configured.
+If R2 is not available on your Cloudflare account, you can deploy without the `r2_buckets` binding: profile photos then fall back to the D1 `avatars` table (applied by migration `0002_avatars.sql`) and everything else works the same. When R2 is configured, photos are stored under `avatars/<profileId>` in `lotf-avatars` and the D1 fallback row is cleared.
 
 ### 2. GitHub Pages (PWA)
 
