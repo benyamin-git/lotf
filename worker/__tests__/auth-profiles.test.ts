@@ -433,6 +433,7 @@ describe('avatars', () => {
       const fetched = await api(`/api/profiles/${created.profile.id}/avatar`, {}, token)
       expect(fetched.status).toBe(200)
       expect(fetched.headers.get('content-type')).toBe('image/png')
+      expect(fetched.headers.get('cache-control')).toBe('private, no-store')
       expect(new Uint8Array(await fetched.arrayBuffer())).toEqual(bytes)
     }
 

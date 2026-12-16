@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readSession } from '../preferences'
 import { SessionProvider, useSession } from './SessionProvider'
 
@@ -9,6 +9,7 @@ function Harness() {
   return (
     <div>
       <span data-testid="phase">{session.phase}</span>
+      <span data-testid="profile">{session.activeProfile?.displayName ?? 'none'}</span>
       <button
         type="button"
         onClick={() =>
@@ -53,6 +54,11 @@ function Harness() {
 
 beforeEach(() => {
   localStorage.clear()
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe('SessionProvider storage transitions', () => {
@@ -111,5 +117,29 @@ describe('SessionProvider storage transitions', () => {
       profileToken: null,
       activeProfileId: null,
     })
+  })
+
+  it('hydrates the active profile from cached home when boot is offline', async () => {
+    localStorage.setItem('lotf.serverUrl', 'https://lotf.example')
+    localStorage.setItem('lotf.deviceToken', 'device-token')
+    localStorage.setItem('lotf.profileToken', 'profile-token')
+    localStorage.setItem('lotf.activeProfileId', 'p1')
+    localStorage.setItem(
+      'lotf.cache.v1.p1.home',
+      JSON.stringify({
+        profile: { id: 'p1', displayName: 'Sara', cardNumber: null, hasAvatar: false },
+        balance: 0,
+        pending: [],
+      }),
+    )
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+    render(
+      <SessionProvider>
+        <Harness />
+      </SessionProvider>,
+    )
+    await screen.findByTestId('profile')
+    await vi.waitFor(() => expect(screen.getByTestId('phase')).toHaveTextContent('signedIn'))
+    expect(screen.getByTestId('profile')).toHaveTextContent('Sara')
   })
 })

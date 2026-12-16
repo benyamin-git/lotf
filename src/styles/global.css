@@ -515,6 +515,12 @@ button {
 .add-row:hover {
   background-color: var(--glass-hover);
 }
+.add-row:disabled,
+.add-row:disabled:hover {
+  background-color: transparent;
+  cursor: default;
+  opacity: 0.38;
+}
 .add-row .icon {
   width: 18px;
   height: 18px;
@@ -843,6 +849,12 @@ button {
 }
 .row-btn:hover {
   background-color: var(--glass-hover);
+}
+.row-btn:disabled,
+.row-btn:disabled:hover {
+  background-color: transparent;
+  cursor: default;
+  opacity: 0.38;
 }
 .row-icon {
   width: 32px;

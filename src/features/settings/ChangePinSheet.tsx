@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { normalizeDigits, parsePin } from '../../../shared/validation'
 import { ApiError, changeProfilePin } from '../../api/client'
 import { useSession } from '../../app/SessionProvider'
+import { useOnline } from '../../data/useOnline'
 import { useI18n } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
 import { Button } from '../../ui/Button'
@@ -24,6 +25,7 @@ export function ChangePinSheet({ open, onClose }: ChangePinSheetProps) {
   const [confirmError, setConfirmError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const offline = !useOnline()
 
   if (!open) return null
 
@@ -32,7 +34,7 @@ export function ChangePinSheet({ open, onClose }: ChangePinSheetProps) {
   }
 
   async function submit() {
-    if (submitting || !serverUrl || !profileToken) return
+    if (submitting || offline || !serverUrl || !profileToken) return
     setCurrentError(null)
     setNewError(null)
     setConfirmError(null)
@@ -80,7 +82,7 @@ export function ChangePinSheet({ open, onClose }: ChangePinSheetProps) {
       title={t('settings.changePinTitle')}
       onClose={onClose}
       footer={
-        <Button block disabled={submitting} onClick={() => void submit()}>
+        <Button block disabled={submitting || offline} onClick={() => void submit()}>
           {t('settings.changePinSubmit')}
         </Button>
       }

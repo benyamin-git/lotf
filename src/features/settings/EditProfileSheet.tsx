@@ -6,9 +6,11 @@ import {
   normalizeDigits,
   normalizeDisplayName,
 } from '../../../shared/validation'
-import { ApiError, updateMe, uploadAvatar } from '../../api/client'
+import { ApiError, fetchHome, updateMe, uploadAvatar } from '../../api/client'
 import { useSession } from '../../app/SessionProvider'
+import { useOnline } from '../../data/useOnline'
 import { useI18n } from '../../i18n'
+import type { TranslationKey } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
 import { AVATAR_INPUT_MAX_BYTES, AVATAR_INPUT_TYPES, downscaleImage } from '../../lib/image'
 import { invalidateAvatarCache } from '../../ui/avatarCache'
@@ -26,6 +28,7 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
   const { t } = useI18n()
   const { serverUrl, profileToken, activeProfile, updateActiveProfile, invalidateProfileSession } =
     useSession()
+  const offline = !useOnline()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [displayName, setDisplayName] = useState(activeProfile?.displayName ?? '')
   const [cardDigits, setCardDigits] = useState(activeProfile?.cardNumber ?? '')
@@ -37,6 +40,9 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
   const [formError, setFormError] = useState<string | null>(null)
   const [processing, setProcessing] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [loadingProfile, setLoadingProfile] = useState(true)
+  const [loadErrorKey, setLoadErrorKey] = useState<TranslationKey | null>(null)
+  const [reloadNonce, setReloadNonce] = useState(0)
 
   useEffect(() => {
     return () => {
@@ -46,7 +52,35 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
     }
   }, [photoPreview])
 
-  if (!open || !activeProfile || !serverUrl || !profileToken) return null
+  useEffect(() => {
+    if (!open || !serverUrl || !profileToken) return
+    let cancelled = false
+    void (async () => {
+      setLoadingProfile(true)
+      setLoadErrorKey(null)
+      try {
+        const home = await fetchHome(serverUrl, profileToken)
+        if (cancelled) return
+        updateActiveProfile(home.profile)
+        setDisplayName(home.profile.displayName)
+        setCardDigits(home.profile.cardNumber ?? '')
+        setLoadingProfile(false)
+      } catch (error) {
+        if (cancelled) return
+        if (error instanceof ApiError && error.status === 401 && error.code === 'UNAUTHORIZED') {
+          invalidateProfileSession()
+          return
+        }
+        setLoadErrorKey(apiErrorKey(error))
+        setLoadingProfile(false)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [invalidateProfileSession, open, profileToken, reloadNonce, serverUrl, updateActiveProfile])
+
+  if (!open || !serverUrl || !profileToken) return null
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -74,7 +108,8 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
   }
 
   async function save() {
-    if (processing || submitting || !activeProfile || !serverUrl || !profileToken) return
+    if (processing || submitting || offline || loadingProfile || loadErrorKey) return
+    if (!serverUrl || !profileToken) return
     setPhotoError(null)
     setNameError(null)
     setCardError(null)
@@ -140,100 +175,123 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
       title={t('settings.editTitle')}
       onClose={onClose}
       footer={
-        <Button block disabled={processing || submitting} onClick={() => void save()}>
-          {submitting ? t('action.saving') : t('action.save')}
-        </Button>
+        loadingProfile || loadErrorKey ? undefined : (
+          <Button block disabled={processing || submitting || offline} onClick={() => void save()}>
+            {submitting ? t('action.saving') : t('action.save')}
+          </Button>
+        )
       }
     >
-      <div className="field">
-        <div className="photo-row">
-          {photoPreview ? (
-            <img
-              className="avatar lg photo-preview"
-              src={photoPreview}
-              alt={t('settings.avatarAlt', { name: activeProfile.displayName })}
-            />
-          ) : (
-            <ProfileAvatar
-              profileId={activeProfile.id}
-              hasAvatar={activeProfile.hasAvatar}
-              displayName={activeProfile.displayName}
-              token={profileToken}
-              serverUrl={serverUrl}
-              size="lg"
-            />
-          )}
-          <div className="txt">
-            <input
-              ref={fileInputRef}
-              id="edit-profile-photo"
-              className="visually-hidden"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(event) => void handleFile(event)}
-            />
-            <Button
-              variant="tonal"
-              disabled={processing || submitting}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {photoPreview || activeProfile.hasAvatar
-                ? t('settings.photoChange')
-                : t('settings.photoChoose')}
-            </Button>
-            <span className="helper">{t('settings.photoHelper')}</span>
-          </div>
-        </div>
-        {photoError ? (
+      {loadingProfile ? (
+        <span className="t-micro muted">{t('loading')}</span>
+      ) : loadErrorKey ? (
+        <>
           <span className="field-error" role="alert">
-            {photoError}
+            {t(loadErrorKey)}
           </span>
-        ) : null}
-      </div>
-      <Field
-        htmlFor="edit-profile-name"
-        label={t('settings.displayName')}
-        helper={t('settings.nameHelper')}
-        error={nameError}
-      >
-        <input
-          id="edit-profile-name"
-          className={`input glass-field${nameError ? ' invalid' : ''}`}
-          type="text"
-          autoComplete="off"
-          value={displayName}
-          aria-invalid={nameError ? true : undefined}
-          onChange={(event) => {
-            setDisplayName(event.target.value)
-            if (nameError) setNameError(null)
-          }}
-        />
-      </Field>
-      <Field
-        htmlFor="edit-profile-card"
-        label={t('settings.cardLabel')}
-        helper={t('settings.cardHelper')}
-        error={cardError}
-      >
-        <input
-          id="edit-profile-card"
-          className={`input glass-field num${cardError ? ' invalid' : ''}`}
-          type="text"
-          inputMode="numeric"
-          autoComplete="off"
-          value={formatCardNumber(cardDigits)}
-          aria-invalid={cardError ? true : undefined}
-          onChange={(event) => {
-            setCardDigits(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 16))
-            if (cardError) setCardError(null)
-          }}
-        />
-      </Field>
-      {formError ? (
-        <span className="field-error" role="alert">
-          {formError}
-        </span>
-      ) : null}
+          <Button variant="tonal" onClick={() => setReloadNonce((value) => value + 1)}>
+            {t('action.retry')}
+          </Button>
+        </>
+      ) : (
+        <>
+          <div className="field">
+            <div className="photo-row">
+              {photoPreview ? (
+                <img
+                  className="avatar lg photo-preview"
+                  src={photoPreview}
+                  alt={t('settings.avatarAlt', {
+                    name: activeProfile?.displayName ?? '',
+                  })}
+                />
+              ) : activeProfile ? (
+                <ProfileAvatar
+                  profileId={activeProfile.id}
+                  hasAvatar={activeProfile.hasAvatar}
+                  displayName={activeProfile.displayName}
+                  token={profileToken}
+                  serverUrl={serverUrl}
+                  size="lg"
+                />
+              ) : (
+                <span className="avatar lg" aria-hidden="true">
+                  •
+                </span>
+              )}
+              <div className="txt">
+                <input
+                  ref={fileInputRef}
+                  id="edit-profile-photo"
+                  className="visually-hidden"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(event) => void handleFile(event)}
+                />
+                <Button
+                  variant="tonal"
+                  disabled={processing || submitting || offline}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {photoPreview || activeProfile?.hasAvatar
+                    ? t('settings.photoChange')
+                    : t('settings.photoChoose')}
+                </Button>
+                <span className="helper">{t('settings.photoHelper')}</span>
+              </div>
+            </div>
+            {photoError ? (
+              <span className="field-error" role="alert">
+                {photoError}
+              </span>
+            ) : null}
+          </div>
+          <Field
+            htmlFor="edit-profile-name"
+            label={t('settings.displayName')}
+            helper={t('settings.nameHelper')}
+            error={nameError}
+          >
+            <input
+              id="edit-profile-name"
+              className={`input glass-field${nameError ? ' invalid' : ''}`}
+              type="text"
+              autoComplete="off"
+              value={displayName}
+              aria-invalid={nameError ? true : undefined}
+              onChange={(event) => {
+                setDisplayName(event.target.value)
+                if (nameError) setNameError(null)
+              }}
+            />
+          </Field>
+          <Field
+            htmlFor="edit-profile-card"
+            label={t('settings.cardLabel')}
+            helper={t('settings.cardHelper')}
+            error={cardError}
+          >
+            <input
+              id="edit-profile-card"
+              className={`input glass-field num${cardError ? ' invalid' : ''}`}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={formatCardNumber(cardDigits)}
+              aria-invalid={cardError ? true : undefined}
+              onChange={(event) => {
+                setCardDigits(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 16))
+                if (cardError) setCardError(null)
+              }}
+            />
+          </Field>
+          {formError ? (
+            <span className="field-error" role="alert">
+              {formError}
+            </span>
+          ) : null}
+        </>
+      )}
     </Sheet>
   )
 }

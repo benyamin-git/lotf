@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import type { ApiError } from '../api/client'
 import { readCache, writeCache } from './cache'
+import { useOnline } from './useOnline'
 import { usePolling } from './usePolling'
 
 export interface CachedResourceResult<T> {
@@ -17,19 +18,7 @@ export function useCachedResource<T>(
   key: string,
   load: () => Promise<T>,
 ): CachedResourceResult<T> {
-  const [online, setOnline] = useState<boolean>(() =>
-    typeof navigator === 'undefined' ? true : navigator.onLine,
-  )
-
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine)
-    window.addEventListener('online', update)
-    window.addEventListener('offline', update)
-    return () => {
-      window.removeEventListener('online', update)
-      window.removeEventListener('offline', update)
-    }
-  }, [])
+  const online = useOnline()
 
   const wrappedLoad = useCallback(async () => {
     const result = await load()
@@ -47,10 +36,14 @@ export function useCachedResource<T>(
   })
 
   const cached = profileId ? readCache<T>(profileId, key) : null
-  const data = liveData ?? cached
-  const networkFailed = error !== null && (error.status === 0 || error.code === 'NETWORK_ERROR')
-  const offline = !online || (networkFailed && data !== null)
-  const fromCache = data !== null && (liveData === null || !online || networkFailed)
+  const isClientError = error !== null && error.status >= 400 && error.status < 500
+  const data = isClientError ? null : (liveData ?? cached)
+  const failedWithData = error !== null && data !== null
+  const offline =
+    !online ||
+    (failedWithData &&
+      (error.status === 0 || error.code === 'NETWORK_ERROR' || error.status >= 500))
+  const fromCache = data !== null && (liveData === null || !online || error !== null)
   const loading = liveLoading && data === null
 
   return { data, loading, error, fromCache, offline, refetch }

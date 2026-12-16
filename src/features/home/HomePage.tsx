@@ -19,7 +19,13 @@ type SheetKind = 'transfer' | 'request' | null
 
 export function HomePage() {
   const { t, formatT } = useI18n()
-  const { serverUrl, profileToken, activeProfileId, invalidateProfileSession } = useSession()
+  const {
+    serverUrl,
+    profileToken,
+    activeProfileId,
+    invalidateProfileSession,
+    updateActiveProfile,
+  } = useSession()
   const [sheet, setSheet] = useState<SheetKind>(null)
 
   const load = useCallback(() => {
@@ -33,6 +39,11 @@ export function HomePage() {
     load,
   )
   useRegisterRefresh(refetch)
+  const homeProfile = data?.profile
+
+  useEffect(() => {
+    if (homeProfile) updateActiveProfile(homeProfile)
+  }, [homeProfile, updateActiveProfile])
 
   useEffect(() => {
     if (error instanceof ApiError && error.status === 401 && error.code === 'UNAUTHORIZED') {

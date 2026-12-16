@@ -33,13 +33,22 @@ export function ProfileAvatar({
   size = 'md',
 }: ProfileAvatarProps) {
   const { t } = useI18n()
-  useSyncExternalStore(subscribeAvatarCache, getAvatarCacheRevision)
+  const revision = useSyncExternalStore(subscribeAvatarCache, getAvatarCacheRevision)
   const url = hasAvatar && profileId ? getAvatarUrl(serverUrl, profileId) : null
 
   useEffect(() => {
     if (!hasAvatar || !profileId || !token || !serverUrl) return
     if (getAvatarUrl(serverUrl, profileId)) return
     void loadAvatar(serverUrl, profileId, token)
+  }, [hasAvatar, profileId, revision, serverUrl, token])
+
+  useEffect(() => {
+    if (!hasAvatar || !profileId || !token || !serverUrl) return
+    const retry = () => {
+      if (!getAvatarUrl(serverUrl, profileId)) void loadAvatar(serverUrl, profileId, token)
+    }
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
   }, [hasAvatar, profileId, serverUrl, token])
 
   const sizeClass = size === 'md' ? '' : ` ${size}`

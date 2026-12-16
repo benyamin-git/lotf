@@ -1,9 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ProfileSummary } from '../../shared/types'
+import type { HomeResponse, ProfileSummary } from '../../shared/types'
 import { ApiError, fetchHome, listProfiles } from '../api/client'
-import { clearCache } from '../data/cache'
+import { clearCache, readCache } from '../data/cache'
 import { clearProfileSession, clearSession, readSession, saveSession } from '../preferences'
 import { invalidateAvatarCache } from '../ui/avatarCache'
 
@@ -97,13 +97,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         } catch (error) {
           if (cancelled) return
           if (!(error instanceof ApiError) || error.status !== 401) {
+            const cachedProfile = session.activeProfileId
+              ? (readCache<HomeResponse>(session.activeProfileId, 'home')?.profile ?? null)
+              : null
             commit({
               phase: 'signedIn',
               serverUrl,
               deviceToken,
               profileToken: session.profileToken,
               activeProfileId: session.activeProfileId,
-              activeProfile: null,
+              activeProfile: cachedProfile,
             })
             return
           }

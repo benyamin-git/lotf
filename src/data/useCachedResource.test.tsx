@@ -84,4 +84,26 @@ describe('useCachedResource', () => {
     expect(result.current.data).toEqual({ balance: 2 })
     expect(readCache('p1', 'home')).toEqual({ balance: 2 })
   })
+
+  it('drops cached data for authoritative 4xx errors such as 404', async () => {
+    writeCache('p1', 'profile:p2', { profile: { id: 'p2', displayName: 'Gone' } })
+    const load = vi.fn().mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'Profile not found'))
+    const { result } = renderHook(() => useCachedResource('p1', 'profile:p2', load))
+    await flush()
+    expect(result.current.data).toBeNull()
+    expect(result.current.error?.code).toBe('NOT_FOUND')
+    expect(result.current.fromCache).toBe(false)
+    expect(result.current.offline).toBe(false)
+  })
+
+  it('treats a 5xx with cached data as read-only offline fallback', async () => {
+    writeCache('p1', 'home', { balance: 25 })
+    const load = vi.fn().mockRejectedValue(new ApiError(500, 'INTERNAL_ERROR', 'boom'))
+    const { result } = renderHook(() => useCachedResource('p1', 'home', load))
+    await flush()
+    expect(result.current.data).toEqual({ balance: 25 })
+    expect(result.current.error?.code).toBe('INTERNAL_ERROR')
+    expect(result.current.offline).toBe(true)
+    expect(result.current.fromCache).toBe(true)
+  })
 })

@@ -46,6 +46,7 @@ afterEach(() => {
   document.documentElement.lang = 'en'
   document.documentElement.dir = 'ltr'
   document.documentElement.dataset.font = 'app'
+  Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
 })
 
 describe('SettingsPage preferences', () => {
@@ -85,5 +86,25 @@ describe('SettingsPage preferences', () => {
     await user.click(screen.getByRole('button', { name: 'App font' }))
     expect(localStorage.getItem('lotf.font')).toBe('app')
     expect(document.documentElement.dataset.font).toBe('app')
+  })
+
+  it('shows the offline banner and disables network write actions offline', async () => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
+    render(
+      <MemoryRouter initialEntries={['/settings']}>
+        <I18nProvider>
+          <SessionProvider>
+            <Routes>
+              <Route path="/settings" element={<SettingsPage />} />
+            </Routes>
+          </SessionProvider>
+        </I18nProvider>
+      </MemoryRouter>,
+    )
+    await screen.findByText('Sara')
+    expect(screen.getByText('Offline')).toBeInTheDocument()
+    expect(screen.getByText('Saved data · reconnect to edit')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Edit profile/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Change PIN/ })).toBeDisabled()
   })
 })

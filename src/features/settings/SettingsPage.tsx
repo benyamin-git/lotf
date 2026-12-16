@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Check, ChevronRight, Server } from 'lucide-react'
 import type { FontMode } from '../../../shared/types'
 import { useSession } from '../../app/SessionProvider'
+import { useOnline } from '../../data/useOnline'
 import { useI18n } from '../../i18n'
 import { readFontMode, saveFontMode } from '../../preferences'
 import { applyDocumentPreferences } from '../../theme/appInit'
+import { Chip } from '../../ui/Chip'
 import { ConfirmSheet } from '../../ui/ConfirmSheet'
 import { ProfileAvatar } from '../../ui/ProfileAvatar'
 import { ChangePinSheet } from './ChangePinSheet'
@@ -19,6 +21,7 @@ export function SettingsPage() {
   const [editOpen, setEditOpen] = useState(false)
   const [pinOpen, setPinOpen] = useState(false)
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null)
+  const offline = !useOnline()
 
   function chooseFont(next: FontMode) {
     saveFontMode(next)
@@ -31,12 +34,23 @@ export function SettingsPage() {
       <h1 className="t-heading" style={{ margin: 0 }}>
         {t('settings.title')}
       </h1>
+      {offline ? (
+        <section className="glass-sub offline-banner" aria-live="polite">
+          <Chip tone="warning">{t('offline.title')}</Chip>
+          <span className="t-micro muted">{t('offline.body')}</span>
+        </section>
+      ) : null}
       <section className="section">
         <div className="section-head">
           <span className="t-label">{t('settings.profileSection')}</span>
         </div>
         <div className="group">
-          <button type="button" className="row row-btn two-line" onClick={() => setEditOpen(true)}>
+          <button
+            type="button"
+            className="row row-btn two-line"
+            disabled={offline}
+            onClick={() => setEditOpen(true)}
+          >
             {activeProfile && profileToken && serverUrl ? (
               <ProfileAvatar
                 profileId={activeProfile.id}
@@ -133,7 +147,12 @@ export function SettingsPage() {
           <span className="t-label">{t('settings.security')}</span>
         </div>
         <div className="group">
-          <button type="button" className="row row-btn" onClick={() => setPinOpen(true)}>
+          <button
+            type="button"
+            className="row row-btn"
+            disabled={offline}
+            onClick={() => setPinOpen(true)}
+          >
             <span className="row-main">
               <span className="row-title">{t('settings.changePin')}</span>
               <span className="row-sub">{t('settings.changePinSub')}</span>

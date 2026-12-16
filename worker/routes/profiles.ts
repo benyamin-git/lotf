@@ -158,7 +158,7 @@ export async function handleGetAvatar(c: Context<AppEnv>): Promise<Response> {
   if (!object) throw new ApiError(404, 'NOT_FOUND', 'Avatar not found')
   const headers = new Headers()
   headers.set('Content-Type', object.httpMetadata?.contentType ?? 'image/jpeg')
-  headers.set('Cache-Control', 'private, max-age=300')
+  headers.set('Cache-Control', 'private, no-store')
   headers.set('Content-Length', String(object.size))
   return new Response(object.body, { status: 200, headers })
 }
