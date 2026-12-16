@@ -10,7 +10,7 @@
     {
       "binding": "DB",
       "database_name": "lotf-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "4ae1a9d8-e449-4707-a7d7-0fad998b17b9",
       "migrations_dir": "worker/migrations",
     },
   ],
