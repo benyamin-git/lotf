@@ -4,6 +4,16 @@ import { requireAny, requireDevice, requireProfile } from './authz'
 import type { AppEnv } from './context'
 import { errorHandler, errorResponse } from './http'
 import {
+  handleCancelTransaction,
+  handleConfirmTransaction,
+  handleCreateTransaction,
+  handleDeclineTransaction,
+  handleHistory,
+  handleHome,
+  handlePeople,
+  handleProfileDetail,
+} from './routes/ledger'
+import {
   handleChangePin,
   handleCreateProfile,
   handleGetAvatar,
@@ -37,6 +47,15 @@ app.get('/api/profiles/:id/avatar', requireAny, handleGetAvatar)
 app.put('/api/me/avatar', requireProfile, handleUploadAvatar)
 app.patch('/api/me', requireProfile, handlePatchMe)
 app.post('/api/me/pin', requireProfile, handleChangePin)
+
+app.get('/api/home', requireProfile, handleHome)
+app.get('/api/people', requireProfile, handlePeople)
+app.get('/api/profiles/:id', requireProfile, handleProfileDetail)
+app.get('/api/history', requireProfile, handleHistory)
+app.post('/api/transactions', requireProfile, handleCreateTransaction)
+app.post('/api/transactions/:id/confirm', requireProfile, handleConfirmTransaction)
+app.post('/api/transactions/:id/decline', requireProfile, handleDeclineTransaction)
+app.post('/api/transactions/:id/cancel', requireProfile, handleCancelTransaction)
 
 app.notFound((c) => errorResponse(c, 404, 'NOT_FOUND', 'Not found'))
 app.onError(errorHandler)
