@@ -65,7 +65,7 @@ describe('SettingsPage preferences', () => {
     )
     await screen.findByText('Sara')
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
-    expect(screen.getByText('Lotf · v0.1.0')).toBeInTheDocument()
+    expect(screen.getByText(`Lotf · v${__APP_VERSION__}`)).toBeInTheDocument()
     expect(screen.queryByText(/theme|accent|glass/i)).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'فارسی' }))

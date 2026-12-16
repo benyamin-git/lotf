@@ -1,9 +1,15 @@
+import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 const SERVER_URL = 'http://127.0.0.1:7414'
 const GROUP_CODE = 'e2e-group-code'
+const APP_VERSION = (
+  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+    version: string
+  }
+).version
 
 test.describe.configure({ mode: 'serial' })
 
@@ -82,7 +88,7 @@ test('onboarding, navigation and preferences', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
-  await expect(page.getByText('Lotf · v0.1.0')).toBeVisible()
+  await expect(page.getByText(`Lotf · v${APP_VERSION}`)).toBeVisible()
 
   await page.getByRole('button', { name: 'فارسی' }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
