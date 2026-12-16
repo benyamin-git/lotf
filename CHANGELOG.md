@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-16
+
+### Fixed
+
+- Android APK profile photo uploads now send a JSON base64 POST instead of a
+  streaming PUT (which Android WebView rejected before sending), and avatars
+  fall back to the D1 `avatars` table (`0002_avatars.sql`) when Cloudflare R2
+  is not configured.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
@@ -31,5 +40,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   CI workflow, and signed Android release workflow producing
   `Lotf-v<version>-android-universal.apk`.
 
-[Unreleased]: https://github.com/benyamin-git/lotf/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/benyamin-git/lotf/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/benyamin-git/lotf/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/benyamin-git/lotf/releases/tag/v0.1.0
