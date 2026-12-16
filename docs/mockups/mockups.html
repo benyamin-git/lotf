@@ -1,0 +1,1916 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotf — phone mockups</title>
+<style>
+  /* ---------- canonical fonts (copied next to the mockup) ---------- */
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("assets/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Vazirmatn";
+    src: url("assets/fonts/Vazirmatn-wght.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: block;
+  }
+
+  /* ---------- Lotf tokens · OLED, glass always on, blue accent ---------- */
+  :root {
+    color-scheme: dark;
+
+    --canvas: #0b0b0d;
+    --frame-border: #2a2a30;
+
+    --bg: #000000;
+    --surface-1: #060606;
+    --surface-2: #0a0a0a;
+    --surface-3: #0e0e0e;
+    --surface-4: #121212;
+    --surface-5: #161616;
+    --on-surface: #e7e7e7;
+    --text-2: #a5a5a5;
+    --text-body: #c6c6c6;
+    --outline: #6c6c6c;
+    --outline-variant: #232323;
+    --outline-soft: #171717;
+    --primary: #7daeec;
+    --on-primary: #00284a;
+    --primary-surface: #0a1019;
+    --primary-line: #25384f;
+    --profit: #6dd58c;
+    --loss: #ffb4ab;
+    --warning: #ffdf9e;
+    --scrim: rgba(0, 0, 0, .68);
+
+    --glass-panel: rgba(20, 20, 20, .14);
+    --glass-sheet: rgba(20, 20, 20, .14);
+    --glass-menu: rgba(20, 20, 20, .68);
+    --glass-chrome: rgba(22, 25, 32, .40);
+    --glass-chrome-blur: 18px;
+    --glass-chrome-sheen: rgba(255, 255, 255, .12);
+    --glass-chrome-sheen-soft: rgba(255, 255, 255, .02);
+    --glass-chrome-edge: rgba(255, 255, 255, .17);
+    --glass-chrome-border: rgba(255, 255, 255, .14);
+    --glass-chrome-shade: rgba(0, 0, 0, .38);
+    --glass-chrome-lift: 0 10px 28px rgba(0, 0, 0, .44), 0 2px 8px rgba(0, 0, 0, .24);
+    --glass-panel-sub: rgba(10, 10, 10, .10);
+    --glass-tint: rgba(255, 255, 255, .06);
+    --glass-tile: rgba(255, 255, 255, .06);
+    --glass-hover: rgba(45, 45, 45, .26);
+    --glass-sheen: rgba(255, 255, 255, .03);
+    --glass-sheen-sub: rgba(255, 255, 255, .025);
+    --glass-edge: rgba(255, 255, 255, .07);
+    --glass-control-sheen: rgba(255, 255, 255, .18);
+    --glass-control-sheen-soft: rgba(255, 255, 255, .055);
+    --glass-control-edge: rgba(255, 255, 255, .25);
+    --glass-control-shade: rgba(0, 0, 0, .42);
+    --glass-lift: 0 14px 36px rgba(0, 0, 0, .22);
+    --glass-sub-lift: 0 2px 10px rgba(0, 0, 0, .12);
+    --glass-blur: 9px;
+
+    --backdrop-pool-a: rgba(125, 174, 236, .141);
+    --backdrop-pool-b: rgba(125, 174, 236, .05);
+    --backdrop-vignette: radial-gradient(circle 75vmax at 50% 46%, transparent 55%, rgba(0, 0, 0, .45) 100%);
+    --backdrop-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    --backdrop-noise-opacity: .03;
+  }
+
+  /* ---------- shared ---------- */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--canvas);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: flex-start;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  .icon { width: 20px; height: 20px; display: block; flex: 0 0 auto; }
+  .screen {
+    position: relative;
+    flex: 0 0 auto;
+    width: 390px;
+    height: 844px;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--bg);
+    color: var(--on-surface);
+    border: 1px solid var(--frame-border);
+    border-radius: 28px;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+  }
+  .screen[lang="fa"] {
+    font-family: "Vazirmatn", "JetBrains Mono", Tahoma, sans-serif;
+    text-align: right;
+  }
+  .screen[lang="fa"] .t-label { letter-spacing: 0; text-transform: none; }
+  .screen[lang="fa"] .t-heading,
+  .screen[lang="fa"] .t-title,
+  .screen[lang="fa"] .t-display,
+  .screen[lang="fa"] .t-numeric,
+  .screen[lang="fa"] .brand { letter-spacing: 0; }
+  .screen[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+
+  /* ---------- the quiet field ---------- */
+  .glass-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--bg);
+  }
+  .glass-backdrop-pool,
+  .glass-backdrop-vignette,
+  .glass-backdrop-noise { position: absolute; inset: 0; }
+  .glass-backdrop-pool {
+    background: radial-gradient(
+      circle 62dvh at 50% 46%,
+      var(--backdrop-pool-a) 0%,
+      var(--backdrop-pool-b) 52%,
+      transparent 78%
+    );
+  }
+  .glass-backdrop-vignette { background: var(--backdrop-vignette); }
+  .glass-backdrop-noise {
+    background-image: var(--backdrop-noise);
+    background-size: 160px 160px;
+    opacity: var(--backdrop-noise-opacity);
+  }
+
+  /* ---------- glass surfaces ---------- */
+  .glass-panel {
+    position: relative;
+    background-color: var(--glass-panel);
+    background-image: linear-gradient(160deg, var(--glass-sheen), rgba(255, 255, 255, 0) 46%);
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(115%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(115%);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-lift);
+    overflow: hidden;
+  }
+  .accent-panel { border-color: var(--primary-line); }
+  .glass-sheet { background-color: var(--glass-sheet); }
+  .glass-sub {
+    position: relative;
+    background-color: var(--glass-panel-sub);
+    background-image: linear-gradient(160deg, var(--glass-sheen-sub), rgba(255, 255, 255, 0) 52%);
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-sub-lift);
+  }
+  .glass-tint {
+    background-color: var(--glass-tint);
+    background-image: linear-gradient(
+      160deg,
+      var(--glass-control-sheen),
+      var(--glass-control-sheen-soft) 42%,
+      rgba(255, 255, 255, 0) 72%
+    );
+    box-shadow:
+      inset 0 1px 0 var(--glass-control-edge),
+      inset 0 -1px 0 var(--glass-control-shade);
+  }
+  .glass-field {
+    background-color: var(--glass-panel-sub);
+    background-image: linear-gradient(160deg, var(--glass-sheen-sub), rgba(255, 255, 255, 0) 52%);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-sub-lift);
+  }
+
+  /* ---------- type roles ---------- */
+  .t-label { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+  .t-micro { font-size: 12px; line-height: 16px; font-weight: 400; }
+  .t-body  { font-size: 14px; line-height: 20px; font-weight: 400; }
+  .t-prose { font-size: 16px; line-height: 24px; font-weight: 400; }
+  .t-title { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
+  .t-heading { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .t-display { font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -.02em; }
+  .t-numeric { font-size: 32px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .screen[lang="fa"] .t-prose { line-height: 26px; }
+  .muted { color: var(--text-2); }
+  .body-text { color: var(--text-body); }
+  .primary-text { color: var(--primary); }
+  .profit { color: var(--profit); }
+  .loss { color: var(--loss); }
+  .warning { color: var(--warning); }
+  .num { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+
+  /* ---------- status bar & glass chrome ---------- */
+  .statusbar {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 28px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 16px;
+    pointer-events: none;
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; letter-spacing: -.06em; }
+  .chrome-stack {
+    position: absolute;
+    top: 28px;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    box-shadow: var(--glass-chrome-lift);
+  }
+  .app-head {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px 0 16px;
+    background-color: var(--glass-chrome);
+    background-image: linear-gradient(180deg, var(--glass-chrome-sheen), var(--glass-chrome-sheen-soft) 48%, rgba(255, 255, 255, 0) 100%);
+    -webkit-backdrop-filter: blur(var(--glass-chrome-blur)) saturate(160%);
+    backdrop-filter: blur(var(--glass-chrome-blur)) saturate(160%);
+    box-shadow: inset 0 1px 0 var(--glass-chrome-edge), inset 0 -1px 0 var(--glass-chrome-shade);
+  }
+  .screen[lang="fa"] .app-head { padding: 0 16px 0 8px; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: var(--on-surface);
+  }
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: var(--on-primary);
+    display: grid;
+    place-items: center;
+    flex: 0 0 24px;
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .head-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .icon-btn {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--on-surface);
+    padding: 0;
+  }
+  .avatar-btn {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    border-radius: 10px;
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background-color: var(--glass-tint);
+    background-image: linear-gradient(160deg, var(--glass-control-sheen), var(--glass-control-sheen-soft) 42%, rgba(255, 255, 255, 0) 72%);
+    box-shadow: inset 0 1px 0 var(--glass-control-edge), inset 0 -1px 0 var(--glass-control-shade);
+    border: 1px solid var(--outline-variant);
+    color: var(--on-surface);
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 600;
+  }
+  .avatar.sm { width: 32px; height: 32px; flex-basis: 32px; border-radius: 8px; font-size: 12px; }
+  .avatar.lg { width: 64px; height: 64px; flex-basis: 64px; border-radius: 16px; font-size: 24px; }
+
+  /* ---------- content & sections ---------- */
+  .content {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    padding: 92px 16px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .section { display: flex; flex-direction: column; gap: 8px; }
+  .section-head {
+    min-height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 2px;
+  }
+  .section-title { display: flex; align-items: center; gap: 8px; color: var(--text-2); }
+  .count {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid var(--outline-variant);
+    border-radius: 6px;
+    background-color: var(--glass-tint);
+    color: var(--text-2);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0;
+  }
+  .profile-strip { display: flex; align-items: center; gap: 12px; }
+  .profile-strip .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .hero-panel { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .accent-value { color: var(--primary); }
+  .page-head { display: flex; flex-direction: column; gap: 4px; }
+  .page-head h1 { margin: 0; }
+  .empty {
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .offline-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .add-row .icon { width: 18px; height: 18px; }
+
+  /* ---------- chips ---------- */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--outline-variant);
+    background-color: var(--glass-tint);
+    background-image: linear-gradient(160deg, var(--glass-control-sheen), var(--glass-control-sheen-soft) 42%, rgba(255, 255, 255, 0) 72%);
+    box-shadow: inset 0 1px 0 var(--glass-control-edge), inset 0 -1px 0 var(--glass-control-shade);
+    color: var(--on-surface);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  .chip .dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; flex: 0 0 6px; }
+  .chip-profit { color: var(--profit); }
+  .chip-loss { color: var(--loss); }
+  .chip-warning { color: var(--warning); }
+  .chip-primary { color: var(--primary); border-color: var(--primary-line); }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--on-surface);
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .btn-primary { background-color: var(--primary); color: var(--on-primary); }
+  .btn-tonal { border-color: var(--outline-variant); background-color: var(--glass-tint); background-image: linear-gradient(160deg, var(--glass-control-sheen), var(--glass-control-sheen-soft) 42%, rgba(255, 255, 255, 0) 72%); box-shadow: inset 0 1px 0 var(--glass-control-edge), inset 0 -1px 0 var(--glass-control-shade); }
+  .btn-text { color: var(--primary); padding: 0 10px; }
+  .btn-text.btn-loss { color: var(--loss); }
+  .btn:disabled { opacity: .38; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-block { width: 100%; }
+  .icon-btn:hover, .avatar-btn:hover, .pill-item:hover { background-color: var(--glass-hover); }
+
+  /* ---------- forms ---------- */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label, .field-label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-2); letter-spacing: .04em; }
+  .screen[lang="fa"] .field label, .screen[lang="fa"] .field-label { letter-spacing: 0; }
+  .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .input {
+    height: 48px;
+    width: 100%;
+    padding: 0 12px;
+    color: var(--on-surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+  .input::placeholder { color: var(--text-2); }
+  .input.invalid { border-color: var(--loss); }
+  .input[readonly] { color: var(--text-body); }
+  .input-wrap { position: relative; }
+  .input-wrap .input { padding-inline-end: 44px; }
+  .input-suffix {
+    position: absolute;
+    inset-inline-end: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    pointer-events: none;
+  }
+  .select-trigger {
+    height: 48px;
+    width: 100%;
+    padding: 0 12px;
+    color: var(--on-surface);
+    border: 1px solid var(--outline-variant);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: inherit;
+  }
+  .select-trigger .select-value { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .select-trigger .avatar.sm { width: 24px; height: 24px; flex-basis: 24px; border-radius: 6px; font-size: 12px; }
+  .readout {
+    height: 48px;
+    width: 100%;
+    padding: 0 12px;
+    border: 1px solid var(--outline-variant);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .helper { font-size: 12px; line-height: 16px; color: var(--text-2); }
+  .field-error { font-size: 12px; line-height: 16px; color: var(--loss); }
+
+  /* ---------- grouped rows, add row, feed cards ---------- */
+  .group {
+    background-color: var(--glass-panel-sub);
+    background-image: linear-gradient(160deg, var(--glass-sheen-sub), rgba(255, 255, 255, 0) 52%);
+    border: 1px solid var(--outline-variant);
+    border-radius: 12px;
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-sub-lift);
+    overflow: hidden;
+  }
+  .row {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+  }
+  .row.two-line { min-height: 64px; }
+  .row + .row { border-top: 1px solid var(--outline-soft); }
+  .row-btn { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: inherit; }
+  .row-btn:hover { background-color: var(--glass-hover); }
+  .row-icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background-color: var(--glass-tint);
+    background-image: linear-gradient(160deg, var(--glass-control-sheen), var(--glass-control-sheen-soft) 42%, rgba(255, 255, 255, 0) 72%);
+    box-shadow: inset 0 1px 0 var(--glass-control-edge), inset 0 -1px 0 var(--glass-control-shade);
+    border: 1px solid var(--outline-variant);
+    color: var(--text-2);
+  }
+  .row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .row-title { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .row-sub { font-size: 12px; line-height: 16px; color: var(--text-2); overflow-wrap: anywhere; }
+  .row-trail { color: var(--text-2); display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .row-trail .icon { width: 18px; height: 18px; }
+
+  .add-row {
+    width: 100%;
+    height: 48px;
+    border: 1px dashed var(--outline-variant);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--text-2);
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .add-row:hover { background-color: var(--glass-hover); }
+
+  .feed-list { display: flex; flex-direction: column; gap: 8px; }
+  .feed-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .feed-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .feed-route { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+  .feed-avatar {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--outline-variant);
+    background-color: var(--glass-tint);
+    color: var(--on-surface);
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 600;
+  }
+  .feed-name { font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+  .feed-arrow { color: var(--text-2); font-size: 14px; line-height: 20px; }
+  .feed-note { margin: 0; font-size: 14px; line-height: 22px; color: var(--text-body); }
+  .feed-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .feed-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .amount { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--on-surface); }
+
+  /* ---------- pending cards ---------- */
+  .pending-card { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .pending-title { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .pending-sub { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--text-2); }
+  .pending-actions { display: flex; gap: 8px; }
+  .pending-actions .btn { flex: 1; padding: 0 10px; }
+  .pending-out { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+  .pending-out > div { min-width: 0; }
+  .pending-out .btn { flex: 0 0 auto; }
+
+  /* ---------- profile ---------- */
+  .profile-hero { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .profile-hero-top { display: flex; align-items: center; gap: 12px; }
+  .profile-names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .profile-names h1 { margin: 0; }
+  .card-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--outline-soft); }
+  .card-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .card-number { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .04em; color: var(--on-surface); }
+  .balance-block { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid var(--outline-soft); }
+  .relation-word { font-size: 12px; line-height: 16px; font-weight: 600; }
+  .relation-amount { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--on-surface); }
+  .back-pill-row { display: flex; align-items: center; gap: 4px; }
+
+  /* ---------- floating bottom pill ---------- */
+  .bottom-pill {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    height: 64px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 999px;
+    background-color: var(--glass-chrome);
+    background-image: linear-gradient(180deg, var(--glass-chrome-sheen), var(--glass-chrome-sheen-soft) 55%, rgba(255, 255, 255, 0) 100%);
+    -webkit-backdrop-filter: blur(var(--glass-chrome-blur)) saturate(160%);
+    backdrop-filter: blur(var(--glass-chrome-blur)) saturate(160%);
+    border: 1px solid var(--glass-chrome-border);
+    box-shadow: var(--glass-chrome-lift), inset 0 1px 0 var(--glass-chrome-edge), inset 0 -1px 0 var(--glass-chrome-shade);
+  }
+  .pill-item {
+    flex: 1 1 0;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .pill-item .icon { width: 18px; height: 18px; }
+  .pill-item.active { background-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+  .pill-item.active:hover { background-color: var(--primary); }
+
+  /* ---------- wizard / onboarding ---------- */
+  .wizard {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    padding: 56px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .wizard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
+  .wizard-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 20px; }
+  .wizard-body h1 { margin: 0; }
+  .wizard-body p { margin: 8px 0 0; }
+  .wizard-foot { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+  .select-card {
+    width: 100%;
+    min-height: 64px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--outline-variant);
+    background-color: var(--glass-panel-sub);
+    background-image: linear-gradient(160deg, var(--glass-sheen-sub), rgba(255, 255, 255, 0) 52%);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-sub-lift);
+    color: var(--on-surface);
+    font: inherit;
+    text-align: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .select-card.selected {
+    background-color: var(--primary-surface);
+    background-image: none;
+    border-color: var(--primary-line);
+    box-shadow: none;
+  }
+  .select-card .card-title { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .select-card .card-sub { font-size: 12px; line-height: 16px; color: var(--text-2); }
+  .select-card .check { color: var(--primary); width: 20px; height: 20px; }
+  .select-card.compact { min-height: 48px; padding: 0 10px; font-size: 14px; line-height: 20px; font-weight: 500; }
+  .select-card.compact .check { width: 16px; height: 16px; }
+  .who-row { display: flex; align-items: center; gap: 12px; }
+  .who-row .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pin-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
+  .pin-dots { display: flex; align-items: center; justify-content: center; gap: 12px; height: 20px; }
+  .pin-dot { width: 12px; height: 12px; border-radius: 999px; background: var(--primary); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .keypad-key {
+    min-height: 56px;
+    border-radius: 12px;
+    border: 1px solid var(--outline-variant);
+    color: var(--on-surface);
+    font: inherit;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+  }
+  .keypad-key.blank { visibility: hidden; }
+  .screen[lang="fa"] .keypad-key { font-family: "JetBrains Mono", monospace; }
+  .photo-row { display: flex; align-items: center; gap: 16px; }
+  .photo-row .txt { display: flex; flex-direction: column; gap: 6px; }
+  .photo-actions { display: flex; flex-direction: column; gap: 4px; }
+
+  /* ---------- sheets & scrim ---------- */
+  .scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 30; }
+  .sheet {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    max-height: 88%;
+    padding: 8px 16px 24px;
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--outline-variant); margin: 4px auto 0; flex: 0 0 4px; }
+  .sheet-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+  .sheet-title { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
+  .screen[lang="fa"] .sheet-title { letter-spacing: 0; }
+  .sheet-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; }
+  .sheet-footer { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+  .sheet-summary { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .summary-route { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .summary-note { margin: 4px 0 0; font-size: 14px; line-height: 22px; color: var(--text-body); }
+
+  /* ---------- settings ---------- */
+  .pref-card { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .pref-block { display: flex; flex-direction: column; gap: 6px; }
+  .pref-divider { border-top: 1px solid var(--outline-soft); padding-top: 8px; }
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choice-grid .select-card { min-width: 0; }
+  .choice-label { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .font-aa { font-size: 16px; line-height: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .server-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; min-height: 48px; }
+  .server-actions .btn { padding: 0 8px; font-size: 12px; line-height: 16px; }
+  .about-line { text-align: center; color: var(--text-2); font-size: 12px; line-height: 16px; padding-top: 2px; }
+  .notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--outline-variant);
+    background-color: var(--glass-panel-sub);
+    background-image: linear-gradient(160deg, var(--glass-sheen-sub), rgba(255, 255, 255, 0) 52%);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-sub-lift);
+  }
+  .notice .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--warning); margin-top: 6px; flex: 0 0 8px; }
+  .notice p { margin: 0; font-size: 12px; line-height: 18px; color: var(--text-body); }
+  .screen[lang="fa"] .notice p { line-height: 20px; }
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-5H9v5H4z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.8"/><path d="M17.5 14.2a5.2 5.2 0 0 1 3 4.8"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5V9H8"/><path d="M12 8v4.5l3 1.8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></symbol>
+  <symbol id="i-request" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/><path d="M8 7h.01M8 17h.01"/></symbol>
+  <symbol id="i-backspace" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11v12H9l-5-6z"/><path d="M12 10l4 4M16 10l-4 4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<!-- ══════════════════════════════════════════════════════════════
+     01 · First-run wizard · Language (asked in English)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="01-language">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="wizard">
+    <div class="wizard-top">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+    </div>
+    <div class="wizard-body">
+      <div>
+        <h1 class="t-display">Choose your language</h1>
+        <p class="t-prose muted">Lotf speaks English and Persian. You can change this later in Settings.</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px">
+        <button class="select-card selected" type="button">
+          <div class="card-title">English</div>
+          <svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg>
+        </button>
+        <button class="select-card" type="button" lang="fa" dir="rtl" style="font-family:'Vazirmatn','JetBrains Mono',Tahoma,sans-serif; text-align:right">
+          <div class="card-title">فارسی</div>
+        </button>
+      </div>
+    </div>
+    <div class="wizard-foot">
+      <button class="btn btn-primary btn-block" type="button">Continue</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     02 · First-run wizard · Server address
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="02-server-url">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="wizard">
+    <div class="wizard-top">
+      <button class="icon-btn" aria-label="Back" type="button"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+    </div>
+    <div class="wizard-body">
+      <div>
+        <h1 class="t-display">Server address</h1>
+        <p class="t-prose muted">Enter the address your group gave you. You only do this once on this device.</p>
+      </div>
+      <div class="field">
+        <label for="s02-url">Server URL</label>
+        <input id="s02-url" class="input glass-field num" type="url" value="https://lotf-api.example.workers.dev" autocomplete="off" spellcheck="false">
+        <span class="helper">Starts with https://</span>
+      </div>
+    </div>
+    <div class="wizard-foot">
+      <button class="btn btn-primary btn-block" type="button">Continue</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     03 · First-run wizard · Group code (error state)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="03-group-code">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="wizard">
+    <div class="wizard-top">
+      <button class="icon-btn" aria-label="Back" type="button"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+    </div>
+    <div class="wizard-body">
+      <div>
+        <h1 class="t-display">Group code</h1>
+        <p class="t-prose muted">Ask whoever runs your group's server for the code. It unlocks this server once on your device.</p>
+      </div>
+      <div class="field">
+        <label for="s03-code">Group code</label>
+        <input id="s03-code" class="input glass-field num invalid" type="text" value="lotf-demo" aria-invalid="true" aria-describedby="s03-error" autocomplete="off" spellcheck="false">
+        <span id="s03-error" class="field-error">That code isn't right. Check it and try again.</span>
+      </div>
+    </div>
+    <div class="wizard-foot">
+      <button class="btn btn-primary btn-block" type="button">Continue</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     04 · First-run wizard · Profile picker
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="04-profile-picker">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="wizard">
+    <div class="wizard-top">
+      <button class="icon-btn" aria-label="Back" type="button"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+    </div>
+    <div class="wizard-body">
+      <div>
+        <h1 class="t-display">Who are you?</h1>
+        <p class="t-prose muted">Pick your profile, or add a new one.</p>
+      </div>
+      <div class="group">
+        <button class="row row-btn" type="button">
+          <span class="avatar sm">S</span>
+          <span class="row-main"><span class="row-title">Sara</span></span>
+          <span class="row-trail"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </button>
+        <button class="row row-btn" type="button">
+          <span class="avatar sm">N</span>
+          <span class="row-main"><span class="row-title">Nima</span></span>
+          <span class="row-trail"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </button>
+        <button class="row row-btn" type="button">
+          <span class="avatar sm">K</span>
+          <span class="row-main"><span class="row-title">Kian</span></span>
+          <span class="row-trail"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </button>
+      </div>
+      <button class="add-row" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New profile</button>
+      <span class="helper">Any unlocked member can add a profile.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     05 · First-run wizard · PIN entry (wrong-PIN error state)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="05-pin">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="wizard">
+    <div class="wizard-top">
+      <button class="icon-btn" aria-label="Back" type="button"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+    </div>
+    <div class="wizard-body">
+      <div>
+        <h1 class="t-display">Enter your PIN</h1>
+        <p class="t-prose muted">4–6 digits for Sara's profile.</p>
+      </div>
+      <div class="who-row">
+        <span class="avatar">S</span>
+        <div class="txt"><span class="t-title">Sara</span><span class="t-micro muted">Profile PIN</span></div>
+      </div>
+      <div class="pin-wrap">
+        <div class="pin-dots" aria-label="5 digits entered"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+        <span class="field-error">Incorrect PIN. Try again.</span>
+      </div>
+      <div class="keypad" role="group" aria-label="PIN keypad">
+        <button class="keypad-key glass-tint num" type="button">1</button>
+        <button class="keypad-key glass-tint num" type="button">2</button>
+        <button class="keypad-key glass-tint num" type="button">3</button>
+        <button class="keypad-key glass-tint num" type="button">4</button>
+        <button class="keypad-key glass-tint num" type="button">5</button>
+        <button class="keypad-key glass-tint num" type="button">6</button>
+        <button class="keypad-key glass-tint num" type="button">7</button>
+        <button class="keypad-key glass-tint num" type="button">8</button>
+        <button class="keypad-key glass-tint num" type="button">9</button>
+        <button class="keypad-key blank" tabindex="-1" aria-hidden="true"></button>
+        <button class="keypad-key glass-tint num" type="button">0</button>
+        <button class="keypad-key glass-tint" type="button" aria-label="Backspace"><svg class="icon" aria-hidden="true"><use href="#i-backspace"/></svg></button>
+      </div>
+    </div>
+    <div class="wizard-foot">
+      <button class="btn btn-primary btn-block" type="button">Continue</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     06 · First-run wizard · New profile (Persian RTL)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" lang="fa" dir="rtl" data-screen="06-new-profile-fa">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>۹:۴۱</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="wizard">
+    <div class="wizard-top">
+      <button class="icon-btn" aria-label="بازگشت" type="button"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">ل</span><span>لطف</span></div>
+    </div>
+    <div class="wizard-body">
+      <div>
+        <h1 class="t-display">پروفایل جدید</h1>
+        <p class="t-prose muted">اسم و یک رمز ۴ تا ۶ رقمی برای پروفایل خودت انتخاب کن.</p>
+      </div>
+      <div class="field">
+        <label for="s06-name">نام نمایشی</label>
+        <input id="s06-name" class="input glass-field" type="text" value="سارا" autocomplete="off">
+        <span class="helper">این اسم باید در گروه یکتا باشد.</span>
+      </div>
+      <div class="field">
+        <label for="s06-pin">رمز پروفایل</label>
+        <input id="s06-pin" class="input glass-field num" type="password" value="12345" autocomplete="new-password">
+        <span class="helper">۴ تا ۶ رقم — برای ورود دوباره روی این دستگاه</span>
+      </div>
+    </div>
+    <div class="wizard-foot">
+      <button class="btn btn-primary btn-block" type="button">ادامه</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     07 · First-run wizard · Photo and card (optional)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="07-photo-card">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="wizard">
+    <div class="wizard-top">
+      <button class="icon-btn" aria-label="Back" type="button"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+    </div>
+    <div class="wizard-body">
+      <div>
+        <h1 class="t-display">Photo and card</h1>
+        <p class="t-prose muted">Both are optional — you can add or change them later from your profile.</p>
+      </div>
+      <div class="photo-row">
+        <span class="avatar lg">S</span>
+        <div class="txt">
+          <button class="btn btn-tonal" type="button">Choose photo</button>
+          <span class="helper">JPG, PNG or WebP · resized on this device</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="s07-card">Bank card</label>
+        <input id="s07-card" class="input glass-field num" type="text" inputmode="numeric" value="6037 9912 3456 7890" autocomplete="off">
+        <span class="helper">16 digits · visible to all members</span>
+      </div>
+    </div>
+    <div class="wizard-foot">
+      <button class="btn btn-primary btn-block" type="button">Finish</button>
+      <button class="btn btn-text btn-block" type="button">Skip for now</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     08 · Home · pending items
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="08-home">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content">
+    <section class="profile-strip">
+      <span class="avatar">S</span>
+      <div class="txt"><div class="t-title">Sara</div><div class="t-micro muted">Signed in on this device</div></div>
+    </section>
+    <section class="glass-panel accent-panel hero-panel">
+      <span class="t-label muted">Your balance</span>
+      <span class="t-numeric accent-value"><bdi class="num">+50 T</bdi></span>
+      <span class="t-micro muted">Positive means you're owed</span>
+    </section>
+    <div class="btn-row">
+      <button class="btn btn-primary" style="flex:1" type="button"><svg class="icon" aria-hidden="true"><use href="#i-transfer"/></svg>Transfer</button>
+      <button class="btn btn-tonal" style="flex:1" type="button"><svg class="icon" aria-hidden="true"><use href="#i-request"/></svg>Request</button>
+    </div>
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title"><span class="t-label">Needs your attention</span><span class="count">3</span></div>
+      </div>
+      <div class="feed-list">
+        <article class="glass-sub pending-card">
+          <div>
+            <div class="pending-title">Nima requests 100 T from you</div>
+            <div class="pending-sub">“Concert ticket” · Waiting for your answer</div>
+          </div>
+          <div class="pending-actions">
+            <button class="btn btn-tonal" type="button">Accept</button>
+            <button class="btn btn-text btn-loss" type="button">Decline</button>
+          </div>
+        </article>
+        <article class="glass-sub pending-card">
+          <div>
+            <div class="pending-title">Kian recorded a transfer from you</div>
+            <div class="pending-sub">You → Nima · 50 T · “Lunch”</div>
+          </div>
+          <div class="pending-actions">
+            <button class="btn btn-tonal" type="button">Confirm</button>
+            <button class="btn btn-text btn-loss" type="button">Decline</button>
+          </div>
+        </article>
+        <article class="glass-sub pending-card pending-out">
+          <div>
+            <div class="pending-title">You requested 100 T from Kian</div>
+            <div class="pending-sub">“Taxi split” · Waiting for Kian</div>
+          </div>
+          <button class="btn btn-text" type="button">Cancel</button>
+        </article>
+      </div>
+    </section>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     09 · Home · quiet state (Persian RTL)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" lang="fa" dir="rtl" data-screen="09-home-quiet-fa">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>۹:۴۱</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">ل</span><span>لطف</span></div>
+      <button class="avatar-btn" aria-label="پروفایل تو" type="button"><span class="avatar sm">س</span></button>
+    </header>
+  </div>
+  <main class="content">
+    <section class="profile-strip">
+      <span class="avatar">س</span>
+      <div class="txt"><div class="t-title">سارا</div><div class="t-micro muted">وارد شده روی این دستگاه</div></div>
+    </section>
+    <section class="glass-panel accent-panel hero-panel">
+      <span class="t-label muted">موجودی تو</span>
+      <span class="t-numeric accent-value"><bdi class="num" dir="ltr">+۵۰ T</bdi></span>
+      <span class="t-micro muted">مثبت یعنی طلبکار هستی</span>
+    </section>
+    <div class="btn-row">
+      <button class="btn btn-primary" style="flex:1" type="button"><svg class="icon" aria-hidden="true"><use href="#i-transfer"/></svg>انتقال</button>
+      <button class="btn btn-tonal" style="flex:1" type="button"><svg class="icon" aria-hidden="true"><use href="#i-request"/></svg>درخواست</button>
+    </div>
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title"><span class="t-label">نیاز به توجه تو</span></div>
+      </div>
+      <div class="glass-sub empty">
+        <span class="t-title">همه‌چیز مرتب است</span>
+        <span class="t-micro muted">درخواست یا تأیید جدیدی منتظر تو نیست.</span>
+      </div>
+    </section>
+  </main>
+  <nav class="bottom-pill" aria-label="اصلی">
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>خانه</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>افراد</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>تاریخچه</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>تنظیمات</span></button>
+  </nav>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     10 · Home · offline cached state
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="10-home-offline">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content" style="gap:12px">
+    <section class="glass-sub offline-banner">
+      <span class="chip chip-warning"><span class="dot"></span>Offline</span>
+      <span class="t-micro muted">Saved data · reconnect to edit</span>
+    </section>
+    <section class="profile-strip">
+      <span class="avatar">S</span>
+      <div class="txt"><div class="t-title">Sara</div><div class="t-micro muted">Last saved just now</div></div>
+    </section>
+    <section class="glass-panel accent-panel hero-panel">
+      <span class="t-label muted">Your balance</span>
+      <span class="t-numeric accent-value"><bdi class="num">+50 T</bdi></span>
+      <span class="t-micro muted">Positive means you're owed</span>
+    </section>
+    <div class="btn-row">
+      <button class="btn btn-primary" style="flex:1" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-transfer"/></svg>Transfer</button>
+      <button class="btn btn-tonal" style="flex:1" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-request"/></svg>Request</button>
+    </div>
+    <section class="section">
+      <div class="section-head">
+        <div class="section-title"><span class="t-label">Needs your attention</span><span class="count">3</span></div>
+      </div>
+      <div class="feed-list">
+        <article class="glass-sub pending-card">
+          <div>
+            <div class="pending-title">Nima requests 100 T from you</div>
+            <div class="pending-sub">“Concert ticket” · Waiting for your answer</div>
+          </div>
+          <div class="pending-actions">
+            <button class="btn btn-tonal" type="button" disabled>Accept</button>
+            <button class="btn btn-text btn-loss" type="button" disabled>Decline</button>
+          </div>
+        </article>
+        <article class="glass-sub pending-card">
+          <div>
+            <div class="pending-title">Kian recorded a transfer from you</div>
+            <div class="pending-sub">You → Nima · 50 T · “Lunch”</div>
+          </div>
+          <div class="pending-actions">
+            <button class="btn btn-tonal" type="button" disabled>Confirm</button>
+            <button class="btn btn-text btn-loss" type="button" disabled>Decline</button>
+          </div>
+        </article>
+        <article class="glass-sub pending-card pending-out">
+          <div>
+            <div class="pending-title">You requested 100 T from Kian</div>
+            <div class="pending-sub">“Taxi split” · Waiting for Kian</div>
+          </div>
+          <button class="btn btn-text" type="button" disabled>Cancel</button>
+        </article>
+      </div>
+    </section>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     11 · People
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="11-people">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content">
+    <div class="page-head">
+      <h1 class="t-heading">People</h1>
+      <span class="t-micro muted">3 members · relative to you</span>
+    </div>
+    <div class="group">
+      <button class="row row-btn two-line" type="button">
+        <span class="avatar">N</span>
+        <span class="row-main">
+          <span class="row-title">Nima</span>
+          <span class="row-sub"><span class="relation-word loss">Owes</span></span>
+        </span>
+        <span class="row-trail">
+          <span class="amount loss num">−200 T</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </span>
+      </button>
+      <button class="row row-btn two-line" type="button">
+        <span class="avatar">K</span>
+        <span class="row-main">
+          <span class="row-title">Kian</span>
+          <span class="row-sub"><span class="relation-word profit">Owed</span></span>
+        </span>
+        <span class="row-trail">
+          <span class="amount profit num">+150 T</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </span>
+      </button>
+    </div>
+    <button class="add-row" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>New profile</button>
+    <span class="helper">Anyone unlocked can add a profile. Bank cards and history stay visible to all members.</span>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     12 · Member profile · Nima (top)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="12-profile-nima">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="head-left">
+        <button class="icon-btn" aria-label="Back" type="button"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="t-title">Profile</span>
+      </div>
+    </header>
+  </div>
+  <main class="content">
+    <section class="glass-panel accent-panel profile-hero">
+      <div class="profile-hero-top">
+        <span class="avatar lg">N</span>
+        <div class="profile-names">
+          <h1 class="t-heading">Nima</h1>
+          <span class="t-micro muted">Member</span>
+        </div>
+      </div>
+      <div class="card-line">
+        <div class="card-meta">
+          <span class="t-label muted">Bank card</span>
+          <span class="card-number num">6104 3377 1200 4821</span>
+        </div>
+        <button class="icon-btn" aria-label="Copy Nima's card number" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      </div>
+      <div class="balance-block">
+        <span class="t-label muted">Overall balance</span>
+        <span class="t-numeric loss"><bdi class="num">−200 T</bdi></span>
+        <span class="t-micro loss">Nima owes 200 T</span>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head"><div class="section-title"><span class="t-label">Relative balances</span></div></div>
+      <div class="group">
+        <div class="row">
+          <span class="avatar sm">S</span>
+          <div class="row-main"><span class="row-title">Sara</span></div>
+          <span class="row-trail"><span class="relation-word loss">Owes</span><span class="relation-amount num">200 T</span></span>
+        </div>
+        <div class="row">
+          <span class="avatar sm">K</span>
+          <div class="row-main"><span class="row-title muted">Kian</span></div>
+          <span class="row-trail"><span class="relation-word muted">Settled</span><span class="relation-amount muted num">0 T</span></span>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head"><div class="section-title"><span class="t-label">History</span></div></div>
+      <div class="feed-list">
+        <article class="feed-card glass-sub">
+          <div class="feed-top">
+            <div class="feed-route">
+              <span class="feed-avatar">N</span><span class="feed-name">Nima</span><span class="feed-arrow" aria-hidden="true">→</span><span class="feed-avatar">S</span><span class="feed-name">Sara</span>
+            </div>
+            <span class="amount num">200 T</span>
+          </div>
+          <p class="feed-note">Coffee beans</p>
+          <div class="feed-foot"><span class="t-micro muted">Today · 10:20</span><span class="chip chip-profit"><span class="dot"></span>Confirmed</span></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     13 · Member profile · Nima (Persian RTL, lower state)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" lang="fa" dir="rtl" data-screen="13-profile-nima-fa">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>۹:۴۱</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="head-left">
+        <button class="icon-btn" aria-label="بازگشت" type="button"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="t-title">پروفایل نیما</span>
+      </div>
+    </header>
+  </div>
+  <main class="content">
+    <section class="section">
+      <div class="section-head"><div class="section-title"><span class="t-label">موجودی‌های نسبی</span></div></div>
+      <div class="group">
+        <div class="row">
+          <span class="avatar sm">س</span>
+          <div class="row-main"><span class="row-title">سارا</span></div>
+          <span class="row-trail"><span class="relation-word loss">بدهی</span><span class="relation-amount num"><bdi dir="ltr">۲۰۰ T</bdi></span></span>
+        </div>
+        <div class="row">
+          <span class="avatar sm">ک</span>
+          <div class="row-main"><span class="row-title muted">کیان</span></div>
+          <span class="row-trail"><span class="relation-word muted">تسویه</span><span class="relation-amount muted num"><bdi dir="ltr">۰ T</bdi></span></span>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head"><div class="section-title"><span class="t-label">تاریخچه</span></div></div>
+      <div class="feed-list">
+        <article class="feed-card glass-sub">
+          <div class="feed-top">
+            <div class="feed-route"><span class="feed-avatar">ن</span><span class="feed-name">نیما به سارا</span></div>
+            <span class="amount num"><bdi dir="ltr">۲۰۰ T</bdi></span>
+          </div>
+          <p class="feed-note">دانهٔ قهوه</p>
+          <div class="feed-foot"><span class="t-micro muted">۲۵ آذر ۱۴۰۵ · <span class="num">۱۰:۲۰</span></span><span class="chip chip-profit"><span class="dot"></span>تأییدشده</span></div>
+        </article>
+        <article class="feed-card glass-sub">
+          <div class="feed-top">
+            <div class="feed-route"><span class="feed-avatar">ن</span><span class="feed-name">نیما به کیان</span></div>
+            <span class="amount num"><bdi dir="ltr">۱۰۰ T</bdi></span>
+          </div>
+          <p class="feed-note">برگشت — فرد اشتباه</p>
+          <div class="feed-links"><span class="chip chip-warning"><span class="dot"></span>برگشت</span><span class="t-micro muted">از «خرید هفتگی»</span></div>
+          <div class="feed-foot"><span class="t-micro muted">۲۴ آذر ۱۴۰۵ · <span class="num">۱۸:۲۰</span></span><span class="chip chip-profit"><span class="dot"></span>تأییدشده</span></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <nav class="bottom-pill" aria-label="اصلی">
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>خانه</span></button>
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>افراد</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>تاریخچه</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>تنظیمات</span></button>
+  </nav>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     14 · History · all members
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="14-history">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content">
+    <div class="page-head">
+      <h1 class="t-heading">History</h1>
+      <span class="t-micro muted">All members · visible to the group</span>
+    </div>
+    <div class="feed-list">
+      <article class="feed-card glass-sub">
+        <div class="feed-top">
+          <div class="feed-route">
+            <span class="feed-avatar">N</span><span class="feed-name">Nima</span><span class="feed-arrow" aria-hidden="true">→</span><span class="feed-avatar">S</span><span class="feed-name">Sara</span>
+          </div>
+          <span class="amount num">200 T</span>
+        </div>
+        <p class="feed-note">Coffee beans</p>
+        <div class="feed-foot"><span class="t-micro muted">Today · 10:20</span><span class="chip chip-profit"><span class="dot"></span>Confirmed</span></div>
+      </article>
+      <article class="feed-card glass-sub">
+        <div class="feed-top">
+          <div class="feed-route">
+            <span class="feed-avatar">N</span><span class="feed-name">Nima</span><span class="feed-arrow" aria-hidden="true">→</span><span class="feed-avatar">K</span><span class="feed-name">Kian</span>
+          </div>
+          <span class="amount num">100 T</span>
+        </div>
+        <p class="feed-note">Reversal — wrong person</p>
+        <div class="feed-links"><span class="chip chip-warning"><span class="dot"></span>Reversal</span><span class="t-micro muted">of Kian → Nima · Groceries</span></div>
+        <div class="feed-foot"><span class="t-micro muted">Yesterday · 18:20</span><span class="chip chip-profit"><span class="dot"></span>Confirmed</span></div>
+      </article>
+      <article class="feed-card glass-sub">
+        <div class="feed-top">
+          <div class="feed-route">
+            <span class="feed-avatar">S</span><span class="feed-name">Sara</span><span class="feed-arrow" aria-hidden="true">→</span><span class="feed-avatar">K</span><span class="feed-name">Kian</span>
+          </div>
+          <span class="amount num">150 T</span>
+        </div>
+        <p class="feed-note">Taxi</p>
+        <div class="feed-foot"><span class="t-micro muted">Yesterday · 19:40</span><span class="chip chip-profit"><span class="dot"></span>Confirmed</span></div>
+      </article>
+      <article class="feed-card glass-sub">
+        <div class="feed-top">
+          <div class="feed-route">
+            <span class="feed-avatar">K</span><span class="feed-name">Kian</span><span class="feed-arrow" aria-hidden="true">→</span><span class="feed-avatar">N</span><span class="feed-name">Nima</span>
+          </div>
+          <span class="amount num">100 T</span>
+        </div>
+        <p class="feed-note">Groceries</p>
+        <div class="feed-links"><span class="chip chip-warning"><span class="dot"></span>Reversed</span><span class="t-micro muted">by reversal on Dec 15</span></div>
+        <div class="feed-foot"><span class="t-micro muted">Dec 14, 2026 · 13:10</span><span class="chip"><span class="dot"></span>Reversed</span></div>
+      </article>
+    </div>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     15 · Transaction detail sheet
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="15-transaction-detail">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content">
+    <div class="page-head">
+      <h1 class="t-heading">History</h1>
+      <span class="t-micro muted">All members · visible to the group</span>
+    </div>
+    <div class="feed-list">
+      <article class="feed-card glass-sub">
+        <div class="feed-top">
+          <div class="feed-route">
+            <span class="feed-avatar">N</span><span class="feed-name">Nima</span><span class="feed-arrow" aria-hidden="true">→</span><span class="feed-avatar">S</span><span class="feed-name">Sara</span>
+          </div>
+          <span class="amount num">200 T</span>
+        </div>
+        <p class="feed-note">Coffee beans</p>
+        <div class="feed-foot"><span class="t-micro muted">Today · 10:20</span><span class="chip chip-profit"><span class="dot"></span>Confirmed</span></div>
+      </article>
+    </div>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+  <div class="scrim" aria-hidden="true"></div>
+  <section class="sheet glass-panel glass-sheet" role="dialog" aria-modal="true" aria-labelledby="s15-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-title-row">
+      <h2 class="sheet-title" id="s15-title">Transaction</h2>
+      <button class="btn btn-text" type="button">Close</button>
+    </div>
+    <div class="sheet-body">
+      <div class="glass-sub sheet-summary">
+        <span class="t-label muted">Confirmed transfer</span>
+        <span class="summary-route">Nima → Sara</span>
+        <span class="t-numeric primary-text num" style="margin-top:2px">200 T</span>
+        <p class="summary-note">Coffee beans</p>
+      </div>
+      <div class="group">
+        <div class="row">
+          <div class="row-main"><span class="row-sub">Recorded by</span><span class="row-title">Sara</span></div>
+        </div>
+        <div class="row">
+          <div class="row-main"><span class="row-sub">Date</span><span class="row-title num">Dec 16, 2026 · 10:20</span></div>
+        </div>
+        <div class="row">
+          <div class="row-main"><span class="row-sub">Confirmed by</span><span class="row-title">Nima</span></div>
+          <span class="row-trail"><span class="chip chip-profit"><span class="dot"></span>Confirmed</span></span>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button class="btn btn-primary btn-block" type="button">Reverse this transaction</button>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     16 · Reverse transaction sheet (Persian RTL, required-note error)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" lang="fa" dir="rtl" data-screen="16-reverse-sheet-fa">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>۹:۴۱</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">ل</span><span>لطف</span></div>
+      <button class="avatar-btn" aria-label="پروفایل تو" type="button"><span class="avatar sm">س</span></button>
+    </header>
+  </div>
+  <main class="content">
+    <section class="glass-panel accent-panel hero-panel">
+      <span class="t-label muted">موجودی تو</span>
+      <span class="t-numeric accent-value num"><bdi dir="ltr">+۵۰ T</bdi></span>
+      <span class="t-micro muted">مثبت یعنی طلبکار هستی</span>
+    </section>
+  </main>
+  <nav class="bottom-pill" aria-label="اصلی">
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>خانه</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>افراد</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>تاریخچه</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>تنظیمات</span></button>
+  </nav>
+  <div class="scrim" aria-hidden="true"></div>
+  <section class="sheet glass-panel glass-sheet" role="dialog" aria-modal="true" aria-labelledby="s16-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-title-row">
+      <h2 class="sheet-title" id="s16-title">برگشت تراکنش</h2>
+      <button class="btn btn-text" type="button">بستن</button>
+    </div>
+    <div class="sheet-body">
+      <div class="glass-sub sheet-summary">
+        <span class="t-label muted">تراکنش برگشتی</span>
+        <span class="summary-route">سارا به نیما</span>
+        <span class="t-numeric primary-text num" style="margin-top:2px"><bdi dir="ltr">۲۰۰ T</bdi></span>
+      </div>
+      <div class="glass-sub sheet-summary">
+        <span class="t-label muted">تراکنش اصلی</span>
+        <span class="summary-route">نیما به سارا · <bdi class="num" dir="ltr">۲۰۰ T</bdi> · دانهٔ قهوه</span>
+        <span class="t-micro muted">۲۵ آذر ۱۴۰۵ · <span class="num">۱۰:۲۰</span> · تأییدشده</span>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="s16-reason">دلیل برگشت (اختیاری)</label><span class="t-micro muted num">۰/۱۴۰</span></div>
+        <input id="s16-reason" class="input glass-field" type="text" value="">
+        <span class="helper">این یادداشت کنار هر دو تراکنش نمایش داده می‌شود.</span>
+      </div>
+      <div class="notice">
+        <span class="dot" aria-hidden="true"></span>
+        <p>اگر انتقال‌دهنده تو نباشی، این برگشت تا تأیید او در انتظار می‌ماند.</p>
+      </div>
+      <div class="sheet-footer">
+        <div class="btn-row">
+          <button class="btn btn-primary" style="flex:1" type="button">ثبت برگشت</button>
+          <button class="btn btn-tonal" style="flex:1" type="button">انصراف</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     17 · Transfer sheet
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="17-transfer-sheet">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content">
+    <section class="glass-panel accent-panel hero-panel">
+      <span class="t-label muted">Your balance</span>
+      <span class="t-numeric accent-value num">+50 T</span>
+    </section>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+  <div class="scrim" aria-hidden="true"></div>
+  <section class="sheet glass-panel glass-sheet" role="dialog" aria-modal="true" aria-labelledby="s17-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-title-row">
+      <h2 class="sheet-title" id="s17-title">Transfer</h2>
+      <button class="btn btn-text" type="button">Close</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <span class="field-label" id="s17-from-label">From</span>
+        <button class="select-trigger glass-field" type="button" aria-labelledby="s17-from-label s17-from-value" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-value" id="s17-from-value"><span class="avatar sm">S</span><span>Sara (you)</span></span>
+          <svg class="icon muted" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <span class="field-label" id="s17-to-label">To</span>
+        <button class="select-trigger glass-field" type="button" aria-labelledby="s17-to-label s17-to-value" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-value" id="s17-to-value"><span class="avatar sm">N</span><span>Nima</span></span>
+          <svg class="icon muted" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <label for="s17-amount">Amount</label>
+        <div class="input-wrap">
+          <input id="s17-amount" class="input glass-field num" type="text" inputmode="numeric" value="50">
+          <span class="input-suffix" aria-hidden="true">T</span>
+        </div>
+        <span class="helper">Integers only · 1 T = 1,000 toman</span>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="s17-note">Note (optional)</label><span class="t-micro muted">5/140</span></div>
+        <input id="s17-note" class="input glass-field" type="text" value="Lunch">
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary btn-block" type="button">Send transfer</button>
+    </div>
+  </section>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     18 · Transfer sheet · third-party (From is not you)
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="18-transfer-thirdparty">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content">
+    <section class="glass-panel accent-panel hero-panel">
+      <span class="t-label muted">Your balance</span>
+      <span class="t-numeric accent-value num">+50 T</span>
+    </section>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+  <div class="scrim" aria-hidden="true"></div>
+  <section class="sheet glass-panel glass-sheet" role="dialog" aria-modal="true" aria-labelledby="s18-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-title-row">
+      <h2 class="sheet-title" id="s18-title">Transfer</h2>
+      <button class="btn btn-text" type="button">Close</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <span class="field-label" id="s18-from-label">From</span>
+        <button class="select-trigger glass-field" type="button" aria-labelledby="s18-from-label s18-from-value" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-value" id="s18-from-value"><span class="avatar sm">N</span><span>Nima</span></span>
+          <svg class="icon muted" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <span class="field-label" id="s18-to-label">To</span>
+        <button class="select-trigger glass-field" type="button" aria-labelledby="s18-to-label s18-to-value" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-value" id="s18-to-value"><span class="avatar sm">S</span><span>Sara (you)</span></span>
+          <svg class="icon muted" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <label for="s18-amount">Amount</label>
+        <div class="input-wrap">
+          <input id="s18-amount" class="input glass-field num" type="text" inputmode="numeric" value="50">
+          <span class="input-suffix" aria-hidden="true">T</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="s18-note">Note (optional)</label><span class="t-micro muted">5/140</span></div>
+        <input id="s18-note" class="input glass-field" type="text" value="Lunch">
+      </div>
+      <div class="notice">
+        <span class="dot" aria-hidden="true"></span>
+        <p>Nima must confirm this transfer before it is recorded and moves balances.</p>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary btn-block" type="button">Propose transfer</button>
+    </div>
+  </section>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     19 · Request sheet
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="19-request-sheet">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content">
+    <section class="glass-panel accent-panel hero-panel">
+      <span class="t-label muted">Your balance</span>
+      <span class="t-numeric accent-value num">+50 T</span>
+    </section>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+  <div class="scrim" aria-hidden="true"></div>
+  <section class="sheet glass-panel glass-sheet" role="dialog" aria-modal="true" aria-labelledby="s19-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-title-row">
+      <h2 class="sheet-title" id="s19-title">Request</h2>
+      <button class="btn btn-text" type="button">Close</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <span class="field-label" id="s19-from-label">Request from</span>
+        <button class="select-trigger glass-field" type="button" aria-labelledby="s19-from-label s19-from-value" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-value" id="s19-from-value"><span class="avatar sm">K</span><span>Kian</span></span>
+          <svg class="icon muted" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <span class="field-label">To</span>
+        <div class="readout glass-field"><span class="avatar sm">S</span><span>You (Sara)</span></div>
+      </div>
+      <div class="field">
+        <label for="s19-amount">Amount</label>
+        <div class="input-wrap">
+          <input id="s19-amount" class="input glass-field num" type="text" inputmode="numeric" value="100">
+          <span class="input-suffix" aria-hidden="true">T</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-head"><label for="s19-note">Note (optional)</label><span class="t-micro muted">10/140</span></div>
+        <input id="s19-note" class="input glass-field" type="text" value="Taxi split">
+      </div>
+      <span class="helper">Kian accepts or declines. Nothing changes until they do.</span>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary btn-block" type="button">Send request</button>
+    </div>
+  </section>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     20 · Settings
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="20-settings">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content" style="gap:8px">
+    <h1 class="t-heading" style="margin:0">Settings</h1>
+    <section class="section">
+      <div class="section-head"><span class="t-label">Profile</span></div>
+      <div class="group">
+        <button class="row row-btn two-line" type="button">
+          <span class="avatar sm">S</span>
+          <span class="row-main"><span class="row-title">Sara</span><span class="row-sub">Edit profile · name, photo, card</span></span>
+          <span class="row-trail"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </button>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head"><span class="t-label">Appearance</span></div>
+      <div class="glass-sub pref-card">
+        <div class="pref-block">
+          <span class="t-label muted">Language</span>
+          <div class="choice-grid">
+            <button class="select-card compact selected" type="button"><span class="choice-label">English</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button>
+            <button class="select-card compact" type="button" lang="fa" style="font-family:'Vazirmatn','JetBrains Mono',Tahoma,sans-serif"><span class="choice-label">فارسی</span></button>
+          </div>
+        </div>
+        <div class="pref-block pref-divider">
+          <span class="t-label muted">Font</span>
+          <div class="choice-grid">
+            <button class="select-card compact selected" type="button"><span class="choice-label"><span class="font-aa">Aa</span>App font</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button>
+            <button class="select-card compact" type="button"><span class="choice-label"><span class="font-aa">Aa</span>System font</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head"><span class="t-label">Security</span></div>
+      <div class="group">
+        <button class="row row-btn" type="button">
+          <span class="row-main"><span class="row-title">Change PIN</span><span class="row-sub">4–6 digits</span></span>
+          <span class="row-trail"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </button>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head"><span class="t-label">Server</span></div>
+      <div class="group">
+        <div class="row two-line">
+          <span class="row-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
+          <div class="row-main"><span class="row-title">Server</span><span class="row-sub num">https://lotf-api.example.workers.dev</span></div>
+        </div>
+        <div class="server-actions">
+          <button class="btn btn-text" type="button">Change server</button>
+          <button class="btn btn-text btn-loss" type="button">Forget this device</button>
+        </div>
+      </div>
+    </section>
+    <div class="about-line">Lotf · v0.1.0</div>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     21 · Edit profile sheet
+     ══════════════════════════════════════════════════════════════ -->
+<section class="screen" data-screen="21-edit-profile">
+  <div class="glass-backdrop" aria-hidden="true"><div class="glass-backdrop-pool"></div><div class="glass-backdrop-vignette"></div><div class="glass-backdrop-noise"></div></div>
+  <div class="statusbar"><span>9:41</span><span class="status-icons"><span>▮▮▮</span><span>◔</span><span>▰</span></span></div>
+  <div class="chrome-stack">
+    <header class="app-head">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Lotf</span></div>
+      <button class="avatar-btn" aria-label="Your profile" type="button"><span class="avatar sm">S</span></button>
+    </header>
+  </div>
+  <main class="content" style="gap:8px">
+    <h1 class="t-heading" style="margin:0">Settings</h1>
+    <div class="glass-sub pref-card">
+      <div class="pref-block">
+        <span class="t-label muted">Language</span>
+        <div class="choice-grid">
+          <button class="select-card compact selected" type="button"><span class="choice-label">English</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button>
+          <button class="select-card compact" type="button" lang="fa" style="font-family:'Vazirmatn','JetBrains Mono',Tahoma,sans-serif"><span class="choice-label">فارسی</span></button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <nav class="bottom-pill" aria-label="Main">
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span>People</span></button>
+    <button class="pill-item" type="button"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+    <button class="pill-item active" aria-current="page" type="button"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+  </nav>
+  <div class="scrim" aria-hidden="true"></div>
+  <section class="sheet glass-panel glass-sheet" role="dialog" aria-modal="true" aria-labelledby="s21-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-title-row">
+      <h2 class="sheet-title" id="s21-title">Edit profile</h2>
+      <button class="btn btn-text" type="button">Close</button>
+    </div>
+    <div class="sheet-body">
+      <div class="photo-row">
+        <span class="avatar lg">S</span>
+        <div class="txt">
+          <button class="btn btn-tonal" type="button">Change photo</button>
+          <span class="helper">JPG, PNG or WebP · resized on this device</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="s21-name">Display name</label>
+        <input id="s21-name" class="input glass-field" type="text" value="Sara">
+        <span class="helper">Unique in this group</span>
+      </div>
+      <div class="field">
+        <label for="s21-card">Bank card</label>
+        <input id="s21-card" class="input glass-field num" type="text" inputmode="numeric" value="6037 9912 3456 7890">
+        <span class="helper">16 digits · visible to all members</span>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="btn btn-primary btn-block" type="button">Save changes</button>
+    </div>
+  </section>
+</section>
+
+</body>
+</html>
