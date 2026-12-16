@@ -28,7 +28,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply lotf-db --remote",
     "worker:deploy": "wrangler deploy",
     "test:worker": "vitest run --config vitest.worker.config.ts",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

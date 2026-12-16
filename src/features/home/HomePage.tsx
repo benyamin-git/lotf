@@ -73,6 +73,7 @@ export function HomePage() {
 
   return (
     <>
+      <h1 className="visually-hidden">{t('nav.home')}</h1>
       {offline ? (
         <section className="glass-sub offline-banner" aria-live="polite">
           <Chip tone="warning">{t('offline.title')}</Chip>
