@@ -13,6 +13,9 @@ export default defineConfig({
             GROUP_CODE: 'test-group-code',
             TEST_MIGRATIONS: migrations,
           },
+          r2Buckets: {
+            AVATARS: 'lotf-avatars',
+          },
         },
       }
     }),

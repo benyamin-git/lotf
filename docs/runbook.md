@@ -6,13 +6,13 @@ Lotf has **no in-app admin role**. The deployment owner moderates and operates t
 
 ## Resource reference
 
-| Resource      | Name / binding                                        | Notes                                               |
-| ------------- | ----------------------------------------------------- | --------------------------------------------------- |
-| Worker        | `lotf-api`                                            | `wrangler.jsonc`, entry `worker/index.ts`           |
-| D1 database   | `lotf-db` (`DB`)                                      | schema in `worker/migrations/0001_init.sql`         |
-| R2 bucket     | `lotf-avatars` (`AVATARS`)                            | avatar objects at key `avatars/<profileId>`         |
-| Worker secret | `GROUP_CODE`                                          | shared group code; rotate to revoke all tokens      |
-| Tables        | `profiles`, `transactions`, `requests`, `rate_limits` | audit rows stay in D1 even when hidden from the app |
+| Resource      | Name / binding                                        | Notes                                                                                                |
+| ------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Worker        | `lotf-api`                                            | `wrangler.jsonc`, entry `worker/index.ts`                                                            |
+| D1 database   | `lotf-db` (`DB`)                                      | schema in `worker/migrations/0001_init.sql`                                                          |
+| R2 bucket     | `lotf-avatars` (`AVATARS`)                            | optional; avatar objects at key `avatars/<profileId>` (uploads return 503 if the binding is omitted) |
+| Worker secret | `GROUP_CODE`                                          | shared group code; rotate to revoke all tokens                                                       |
+| Tables        | `profiles`, `transactions`, `requests`, `rate_limits` | audit rows stay in D1 even when hidden from the app                                                  |
 
 Useful wrappers (all accept `--remote` when run against production):
 

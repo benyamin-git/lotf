@@ -14,10 +14,4 @@
       "migrations_dir": "worker/migrations",
     },
   ],
-  "r2_buckets": [
-    {
-      "binding": "AVATARS",
-      "bucket_name": "lotf-avatars",
-    },
-  ],
 }

@@ -136,8 +136,12 @@ export async function handleUploadAvatar(c: Context<AppEnv>): Promise<Response> 
   if (body.byteLength > MAX_AVATAR_BYTES) {
     throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Avatar must be at most 1 MB')
   }
+  const avatars = c.env.AVATARS
+  if (!avatars) {
+    throw new ApiError(503, 'AVATARS_UNAVAILABLE', 'Avatar uploads are not enabled on this server')
+  }
   const key = `avatars/${profile.id}`
-  await c.env.AVATARS.put(key, body, { httpMetadata: { contentType } })
+  await avatars.put(key, body, { httpMetadata: { contentType } })
   const updatedAt = new Date().toISOString()
   await c.env.DB.prepare(
     'UPDATE profiles SET avatar_key = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?',
@@ -154,7 +158,9 @@ export async function handleGetAvatar(c: Context<AppEnv>): Promise<Response> {
   if (!row || row.removed_at !== null || !row.avatar_key) {
     throw new ApiError(404, 'NOT_FOUND', 'Avatar not found')
   }
-  const object = await c.env.AVATARS.get(row.avatar_key)
+  const avatars = c.env.AVATARS
+  if (!avatars) throw new ApiError(404, 'NOT_FOUND', 'Avatar not found')
+  const object = await avatars.get(row.avatar_key)
   if (!object) throw new ApiError(404, 'NOT_FOUND', 'Avatar not found')
   const headers = new Headers()
   headers.set('Content-Type', object.httpMetadata?.contentType ?? 'image/jpeg')
