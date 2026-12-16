@@ -1,0 +1,47 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Lotf",
+  "mainBinaryName": "Lotf",
+  "version": "../package.json",
+  "identifier": "dev.benyamin.lotf",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:7414",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Lotf",
+        "width": 390,
+        "height": 844,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "benyamin-git",
+    "copyright": "Copyright (C) 2026 benyamin-git",
+    "category": "Finance",
+    "shortDescription": "Trust-based IOU ledger for friends.",
+    "longDescription": "Lotf is a trust-based IOU ledger for a small friend group: record transfers and requests in integer T units (1 T = 1,000 toman), see balances and history, and fix mistakes with linked reversals.",
+    "license": "MIT",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "android": {
+      "debugApplicationIdSuffix": ".debug"
+    }
+  }
+}

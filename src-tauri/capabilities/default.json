@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "default",
+  "description": "Default capability for the Lotf window. Core web APIs are available.",
+  "windows": ["main"],
+  "permissions": ["core:default", "core:event:default"]
+}

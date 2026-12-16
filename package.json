@@ -29,7 +29,11 @@
     "worker:deploy": "wrangler deploy",
     "test:worker": "vitest run --config vitest.worker.config.ts",
     "icons": "node scripts/generate-icons.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "tauri": "tauri",
+    "icons:native": "tauri icon public/icons/icon-512.png",
+    "android:apk": "tauri android build --apk",
+    "android:apk:debug": "tauri android build --apk --debug"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
