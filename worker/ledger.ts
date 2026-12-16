@@ -103,7 +103,7 @@ const REQUEST_SELECT = `
   JOIN profiles pfr ON pfr.id = r.from_profile_id
 `
 
-function joinedProfileRef(
+export function joinedProfileRef(
   id: string,
   displayName: string,
   removedAt: string | null,

@@ -13,6 +13,7 @@ import {
   toTransactionDTO,
 } from '../ledger'
 import { findProfileById } from '../profiles'
+import { createReversalTransaction } from '../reversals'
 
 function activeProfile(c: Context<AppEnv>) {
   const profile = c.get('profile')
@@ -40,10 +41,12 @@ export async function handleHistory(c: Context<AppEnv>): Promise<Response> {
 export async function handleCreateTransaction(c: Context<AppEnv>): Promise<Response> {
   const actor = activeProfile(c)
   const data = await parseJson(c, createTransactionSchema)
-  if (data.reversesTransactionId) {
-    throw new ApiError(400, 'INVALID_REVERSAL', 'Invalid reversal')
-  }
   const db = c.env.DB
+  if (data.reversesTransactionId) {
+    const transaction = await createReversalTransaction(db, actor, data)
+    const body: TransactionResponse = { transaction }
+    return c.json(body, 201)
+  }
   const from = await findProfileById(db, data.fromProfileId)
   const to = await findProfileById(db, data.toProfileId)
   if (!from || from.removed_at !== null || !to || to.removed_at !== null) {

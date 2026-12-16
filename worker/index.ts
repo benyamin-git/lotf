@@ -14,6 +14,12 @@ import {
   handleProfileDetail,
 } from './routes/ledger'
 import {
+  handleAcceptRequest,
+  handleCancelRequest,
+  handleCreateRequest,
+  handleDeclineRequest,
+} from './requests'
+import {
   handleChangePin,
   handleCreateProfile,
   handleGetAvatar,
@@ -56,6 +62,11 @@ app.post('/api/transactions', requireProfile, handleCreateTransaction)
 app.post('/api/transactions/:id/confirm', requireProfile, handleConfirmTransaction)
 app.post('/api/transactions/:id/decline', requireProfile, handleDeclineTransaction)
 app.post('/api/transactions/:id/cancel', requireProfile, handleCancelTransaction)
+
+app.post('/api/requests', requireProfile, handleCreateRequest)
+app.post('/api/requests/:id/accept', requireProfile, handleAcceptRequest)
+app.post('/api/requests/:id/decline', requireProfile, handleDeclineRequest)
+app.post('/api/requests/:id/cancel', requireProfile, handleCancelRequest)
 
 app.notFound((c) => errorResponse(c, 404, 'NOT_FOUND', 'Not found'))
 app.onError(errorHandler)
