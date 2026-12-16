@@ -1,5 +1,6 @@
 import type { Context } from 'hono'
 import { z } from 'zod'
+import { AVATAR_CHUNK_CHARS, AVATAR_MAX_CHUNKS } from '../../shared/avatar'
 import {
   createProfileSchema,
   changePinSchema,
@@ -38,10 +39,38 @@ export const PIN_WINDOW_SECONDS = 300
 const MAX_AVATAR_BYTES = 1_000_000
 const AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const D1_AVATAR_KEY = 'd1'
+const AVATAR_CHUNK_TTL_MS = 60 * 60 * 1000
+const avatarUploadIdSchema = z.string().regex(/^[A-Za-z0-9-]{8,64}$/, 'Invalid upload id')
 const avatarJsonSchema = z.object({
   contentType: z.string(),
   dataBase64: z.string().min(1).max(1_400_000),
 })
+const avatarChunkSchema = z
+  .object({
+    uploadId: avatarUploadIdSchema,
+    index: z
+      .number()
+      .int()
+      .min(0)
+      .max(AVATAR_MAX_CHUNKS - 1),
+    totalChunks: z.number().int().min(1).max(AVATAR_MAX_CHUNKS),
+    contentType: z.string(),
+    dataBase64: z
+      .string()
+      .min(1)
+      .max(AVATAR_CHUNK_CHARS)
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/, 'Invalid chunk data'),
+  })
+  .refine((data) => data.index < data.totalChunks, 'Invalid chunk index')
+const avatarCompleteSchema = z.object({
+  uploadId: avatarUploadIdSchema,
+  totalChunks: z.number().int().min(1).max(AVATAR_MAX_CHUNKS),
+  contentType: z.string(),
+})
+
+function normalizeAvatarType(value: string): string {
+  return value.split(';')[0]?.trim().toLowerCase() ?? ''
+}
 
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = ''
@@ -228,6 +257,105 @@ export async function handleUploadAvatarJson(c: Context<AppEnv>): Promise<Respon
   }
   const updatedAt = new Date().toISOString()
   await saveAvatar(c.env.DB, c.env.AVATARS, profile.id, bytes, contentType, updatedAt)
+  const response: AvatarUploadResponse = { hasAvatar: true, updatedAt }
+  return c.json(response)
+}
+
+export async function handleUploadAvatarChunk(c: Context<AppEnv>): Promise<Response> {
+  const profile = c.get('profile')
+  if (!profile) throw new ApiError(401, 'UNAUTHORIZED', 'Profile unlock required')
+  const data = await parseJson(c, avatarChunkSchema)
+  const contentType = normalizeAvatarType(data.contentType)
+  if (!AVATAR_TYPES.has(contentType)) {
+    throw new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Avatar must be JPEG, PNG or WebP')
+  }
+  const now = new Date()
+  const updatedAt = now.toISOString()
+  const staleBefore = new Date(now.getTime() - AVATAR_CHUNK_TTL_MS).toISOString()
+  const db = c.env.DB
+  await db.batch([
+    db
+      .prepare('DELETE FROM avatar_chunks WHERE profile_id = ? AND updated_at < ?')
+      .bind(profile.id, staleBefore),
+    db
+      .prepare(
+        `INSERT INTO avatar_chunks
+           (profile_id, upload_id, chunk_index, total_chunks, content_type, data_base64, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(profile_id, upload_id, chunk_index) DO UPDATE SET
+           total_chunks = excluded.total_chunks,
+           content_type = excluded.content_type,
+           data_base64 = excluded.data_base64,
+           updated_at = excluded.updated_at`,
+      )
+      .bind(
+        profile.id,
+        data.uploadId,
+        data.index,
+        data.totalChunks,
+        contentType,
+        data.dataBase64,
+        updatedAt,
+      ),
+  ])
+  return c.json({ ok: true })
+}
+
+export async function handleCompleteAvatarUpload(c: Context<AppEnv>): Promise<Response> {
+  const profile = c.get('profile')
+  if (!profile) throw new ApiError(401, 'UNAUTHORIZED', 'Profile unlock required')
+  const data = await parseJson(c, avatarCompleteSchema)
+  const contentType = normalizeAvatarType(data.contentType)
+  if (!AVATAR_TYPES.has(contentType)) {
+    throw new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Avatar must be JPEG, PNG or WebP')
+  }
+  const db = c.env.DB
+  const { results } = await db
+    .prepare(
+      `SELECT chunk_index, total_chunks, content_type, data_base64
+       FROM avatar_chunks
+       WHERE profile_id = ? AND upload_id = ?
+       ORDER BY chunk_index`,
+    )
+    .bind(profile.id, data.uploadId)
+    .all<{
+      chunk_index: number
+      total_chunks: number
+      content_type: string
+      data_base64: string
+    }>()
+  if (results.length !== data.totalChunks) {
+    throw new ApiError(400, 'INVALID_BODY', 'Upload is incomplete')
+  }
+  let joined = ''
+  for (let index = 0; index < results.length; index += 1) {
+    const row = results[index]
+    if (
+      !row ||
+      row.chunk_index !== index ||
+      row.total_chunks !== data.totalChunks ||
+      row.content_type !== contentType
+    ) {
+      throw new ApiError(400, 'INVALID_BODY', 'Upload is incomplete')
+    }
+    joined += row.data_base64
+  }
+  if (joined.length > 1_400_000) {
+    throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Avatar must be at most 1 MB')
+  }
+  let bytes: Uint8Array<ArrayBuffer>
+  try {
+    bytes = base64ToBytes(joined)
+  } catch {
+    throw new ApiError(400, 'INVALID_BODY', 'Avatar data is invalid')
+  }
+  if (bytes.byteLength === 0) throw new ApiError(400, 'INVALID_BODY', 'Avatar image is empty')
+  if (bytes.byteLength > MAX_AVATAR_BYTES) {
+    throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Avatar must be at most 1 MB')
+  }
+  const updatedAt = new Date().toISOString()
+  await saveAvatar(db, c.env.AVATARS, profile.id, bytes, contentType, updatedAt)
+  await db.prepare('DELETE FROM avatar_chunks WHERE profile_id = ?').bind(profile.id).run()
   const response: AvatarUploadResponse = { hasAvatar: true, updatedAt }
   return c.json(response)
 }

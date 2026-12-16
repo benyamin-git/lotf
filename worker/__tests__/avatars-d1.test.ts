@@ -23,6 +23,7 @@ beforeEach(async () => {
     env.DB.prepare('DELETE FROM transactions'),
     env.DB.prepare('DELETE FROM requests'),
     env.DB.prepare('DELETE FROM rate_limits'),
+    env.DB.prepare('DELETE FROM avatar_chunks'),
     env.DB.prepare('DELETE FROM avatars'),
     env.DB.prepare('DELETE FROM profiles'),
   ])
@@ -150,5 +151,104 @@ describe('avatars without R2 (D1 fallback)', () => {
       created.profileToken,
     )
     expect(badData.status).toBe(400)
+  })
+
+  it('assembles avatars uploaded in small chunks with retries', async () => {
+    const unlock = await request('/api/auth/unlock', {
+      method: 'POST',
+      body: JSON.stringify({ code: GROUP_CODE }),
+    })
+    const { deviceToken } = await json<{ deviceToken: string }>(unlock)
+    const created = await json<{ profile: { id: string }; profileToken: string }>(
+      await request(
+        '/api/profiles',
+        { method: 'POST', body: JSON.stringify({ displayName: 'Kian', pin: '1234' }) },
+        deviceToken,
+      ),
+    )
+    const id = created.profile.id
+    const bytes = new Uint8Array(5000)
+    for (let index = 0; index < bytes.length; index += 1) bytes[index] = index % 251
+    const dataBase64 = Buffer.from(bytes).toString('base64')
+    const chunks: string[] = []
+    for (let offset = 0; offset < dataBase64.length; offset += 2048) {
+      chunks.push(dataBase64.slice(offset, offset + 2048))
+    }
+    expect(chunks.length).toBeGreaterThan(1)
+    const uploadId = 'upload-chunk-test-1'
+    const totalChunks = chunks.length
+
+    const badType = await request(
+      '/api/me/avatar/chunk',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          uploadId,
+          index: 0,
+          totalChunks,
+          contentType: 'image/gif',
+          dataBase64: chunks[0],
+        }),
+      },
+      created.profileToken,
+    )
+    expect(badType.status).toBe(415)
+
+    for (let index = 0; index < totalChunks; index += 1) {
+      const body = JSON.stringify({
+        uploadId,
+        index,
+        totalChunks,
+        contentType: 'image/webp',
+        dataBase64: chunks[index],
+      })
+      // Retrying a chunk (network retry) is idempotent.
+      for (let repeat = 0; repeat < (index === 0 ? 2 : 1); repeat += 1) {
+        const chunk = await request(
+          '/api/me/avatar/chunk',
+          { method: 'POST', body },
+          created.profileToken,
+        )
+        expect(chunk.status).toBe(200)
+        expect(await json<{ ok: boolean }>(chunk)).toEqual({ ok: true })
+      }
+    }
+
+    const incomplete = await request(
+      '/api/me/avatar/complete',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          uploadId: 'missing-upload-1',
+          totalChunks,
+          contentType: 'image/webp',
+        }),
+      },
+      created.profileToken,
+    )
+    expect(incomplete.status).toBe(400)
+
+    const complete = await request(
+      '/api/me/avatar/complete',
+      {
+        method: 'POST',
+        body: JSON.stringify({ uploadId, totalChunks, contentType: 'image/webp' }),
+      },
+      created.profileToken,
+    )
+    expect(complete.status).toBe(200)
+    expect(await json<{ hasAvatar: boolean }>(complete)).toMatchObject({ hasAvatar: true })
+
+    const fetched = await request(`/api/profiles/${id}/avatar`, {}, deviceToken)
+    expect(fetched.status).toBe(200)
+    expect(fetched.headers.get('content-type')).toBe('image/webp')
+    expect(new Uint8Array(await fetched.arrayBuffer())).toEqual(bytes)
+
+    const leftover = await env.DB.prepare(
+      'SELECT COUNT(*) AS count FROM avatar_chunks WHERE profile_id = ?',
+    )
+      .bind(id)
+      .first<{ count: number }>()
+    expect(leftover?.count).toBe(0)
   })
 })

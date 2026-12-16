@@ -1,3 +1,4 @@
+import { AVATAR_CHUNK_CHARS, AVATAR_MAX_CHUNKS } from '../../shared/avatar'
 import type {
   AcceptRequestResponse,
   ApiErrorBody,
@@ -314,6 +315,76 @@ async function blobToBase64(blob: Blob): Promise<string> {
   return btoa(binary)
 }
 
+const AVATAR_REQUEST_TIMEOUT_MS = 7000
+const AVATAR_REQUEST_ATTEMPTS = 4
+const AVATAR_RETRY_BASE_MS = 300
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function createUploadId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `upload-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+}
+
+function avatarRequestSignal(): AbortSignal | undefined {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    return AbortSignal.timeout(AVATAR_REQUEST_TIMEOUT_MS)
+  }
+  return undefined
+}
+
+async function postAvatarJson<T>(
+  serverUrl: string,
+  path: string,
+  profileToken: string,
+  body: unknown,
+): Promise<T> {
+  let lastError: unknown
+  for (let attempt = 1; attempt <= AVATAR_REQUEST_ATTEMPTS; attempt += 1) {
+    let response: Response
+    try {
+      response = await fetch(`${serverUrl}${path}`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${profileToken}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(body),
+        signal: avatarRequestSignal(),
+      })
+    } catch (error) {
+      lastError = error
+      if (attempt < AVATAR_REQUEST_ATTEMPTS) {
+        await sleep(AVATAR_RETRY_BASE_MS * 2 ** (attempt - 1))
+      }
+      continue
+    }
+    if (!response.ok) {
+      const error = await parseError(response)
+      if (response.status < 500 || attempt === AVATAR_REQUEST_ATTEMPTS) throw error
+      lastError = error
+      await sleep(AVATAR_RETRY_BASE_MS * 2 ** (attempt - 1))
+      continue
+    }
+    try {
+      return (await response.json()) as T
+    } catch {
+      throw new ApiError(response.status, 'INVALID_RESPONSE', 'Invalid server response')
+    }
+  }
+  if (lastError instanceof ApiError) throw lastError
+  throw new ApiError(
+    0,
+    'NETWORK_ERROR',
+    lastError instanceof Error ? lastError.message : 'Network error',
+  )
+}
+
 export async function uploadAvatar(
   serverUrl: string,
   profileToken: string,
@@ -321,9 +392,32 @@ export async function uploadAvatar(
 ): Promise<AvatarUploadResponse> {
   const contentType = blob.type || 'image/jpeg'
   const dataBase64 = await blobToBase64(blob)
-  return request<AvatarUploadResponse>(serverUrl, '/api/me/avatar', {
-    method: 'POST',
-    token: profileToken,
-    body: { contentType, dataBase64 },
+  if (dataBase64.length <= AVATAR_CHUNK_CHARS) {
+    return postAvatarJson<AvatarUploadResponse>(serverUrl, '/api/me/avatar', profileToken, {
+      contentType,
+      dataBase64,
+    })
+  }
+  const chunks: string[] = []
+  for (let offset = 0; offset < dataBase64.length; offset += AVATAR_CHUNK_CHARS) {
+    chunks.push(dataBase64.slice(offset, offset + AVATAR_CHUNK_CHARS))
+  }
+  if (chunks.length > AVATAR_MAX_CHUNKS) {
+    throw new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Avatar must be at most 1 MB')
+  }
+  const uploadId = createUploadId()
+  for (let index = 0; index < chunks.length; index += 1) {
+    await postAvatarJson<{ ok: true }>(serverUrl, '/api/me/avatar/chunk', profileToken, {
+      uploadId,
+      index,
+      totalChunks: chunks.length,
+      contentType,
+      dataBase64: chunks[index],
+    })
+  }
+  return postAvatarJson<AvatarUploadResponse>(serverUrl, '/api/me/avatar/complete', profileToken, {
+    uploadId,
+    totalChunks: chunks.length,
+    contentType,
   })
 }

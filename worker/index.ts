@@ -21,6 +21,7 @@ import {
 } from './requests'
 import {
   handleChangePin,
+  handleCompleteAvatarUpload,
   handleCreateProfile,
   handleGetAvatar,
   handleListProfiles,
@@ -28,6 +29,7 @@ import {
   handleUnlock,
   handleUnlockProfilePin,
   handleUploadAvatar,
+  handleUploadAvatarChunk,
   handleUploadAvatarJson,
 } from './routes/profiles'
 
@@ -61,6 +63,8 @@ app.get('/api/profiles/:id/avatar', requireAny, handleGetAvatar)
 
 app.put('/api/me/avatar', requireProfile, handleUploadAvatar)
 app.post('/api/me/avatar', requireProfile, handleUploadAvatarJson)
+app.post('/api/me/avatar/chunk', requireProfile, handleUploadAvatarChunk)
+app.post('/api/me/avatar/complete', requireProfile, handleCompleteAvatarUpload)
 app.patch('/api/me', requireProfile, handlePatchMe)
 app.post('/api/me/pin', requireProfile, handleChangePin)
 

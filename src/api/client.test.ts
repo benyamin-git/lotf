@@ -128,7 +128,7 @@ describe('request helpers and error mapping', () => {
     expect(error).toMatchObject({ status: 0, code: 'NETWORK_ERROR' })
   })
 
-  it('patches profile fields and uploads avatar blobs with raw body', async () => {
+  it('patches profile fields and uploads small avatar blobs as JSON', async () => {
     const patchFetch = mockFetch(200, { profile: { id: 'p1' } })
     vi.stubGlobal('fetch', patchFetch)
     await updateMe('https://lotf.example', 'profile-token', { displayName: 'Sara' })
@@ -151,5 +151,107 @@ describe('request helpers and error mapping', () => {
       contentType: 'image/webp',
       dataBase64: 'AQID',
     })
+  })
+
+  it('retries avatar uploads after transient network failures', async () => {
+    vi.useFakeTimers()
+    try {
+      const fetchMock = vi
+        .fn()
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ hasAvatar: true, updatedAt: 'now' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      vi.stubGlobal('fetch', fetchMock)
+      const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' })
+      const upload = uploadAvatar('https://lotf.example', 'profile-token', blob)
+      await vi.runAllTimersAsync()
+      await expect(upload).resolves.toEqual({ hasAvatar: true, updatedAt: 'now' })
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('does not retry avatar uploads after HTTP errors', async () => {
+    const fetchMock = mockFetch(415, {
+      error: { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'No' },
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(
+      uploadAvatar(
+        'https://lotf.example',
+        'profile-token',
+        new Blob([new Uint8Array([1, 2, 3])], { type: 'image/gif' }),
+      ),
+    ).rejects.toMatchObject({ status: 415, code: 'UNSUPPORTED_MEDIA_TYPE' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('uploads larger avatars in small chunks and completes', async () => {
+    const bytes = new Uint8Array(5000)
+    for (let index = 0; index < bytes.length; index += 1) bytes[index] = index % 251
+    let binary = ''
+    for (const byte of bytes) binary += String.fromCharCode(byte)
+    const expectedBase64 = btoa(binary)
+    const totalChunks = Math.ceil(expectedBase64.length / 2048)
+    const calls: Array<{ url: string; init: RequestInit }> = []
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      const requestInit = init ?? {}
+      calls.push({ url, init: requestInit })
+      if (url.endsWith('/api/me/avatar/complete')) {
+        return new Response(JSON.stringify({ hasAvatar: true, updatedAt: 'now' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const result = await uploadAvatar(
+      'https://lotf.example',
+      'profile-token',
+      new Blob([bytes], { type: 'image/webp' }),
+    )
+    expect(result).toEqual({ hasAvatar: true, updatedAt: 'now' })
+    expect(totalChunks).toBeGreaterThan(1)
+    expect(calls.length).toBe(totalChunks + 1)
+    const uploadIds = new Set<string>()
+    let joined = ''
+    for (let index = 0; index < totalChunks; index += 1) {
+      const call = calls[index] as { url: string; init: RequestInit }
+      expect(call.url).toBe('https://lotf.example/api/me/avatar/chunk')
+      expect(call.init.method).toBe('POST')
+      const body = JSON.parse(call.init.body as string) as {
+        uploadId: string
+        index: number
+        totalChunks: number
+        contentType: string
+        dataBase64: string
+      }
+      expect(body.index).toBe(index)
+      expect(body.totalChunks).toBe(totalChunks)
+      expect(body.contentType).toBe('image/webp')
+      expect(body.dataBase64.length).toBeLessThanOrEqual(2048)
+      uploadIds.add(body.uploadId)
+      joined += body.dataBase64
+    }
+    expect(joined).toBe(expectedBase64)
+    expect(uploadIds.size).toBe(1)
+    const completeCall = calls[totalChunks] as { url: string; init: RequestInit }
+    expect(completeCall.url).toBe('https://lotf.example/api/me/avatar/complete')
+    expect(JSON.parse(completeCall.init.body as string)).toEqual({
+      uploadId: [...uploadIds][0],
+      totalChunks,
+      contentType: 'image/webp',
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(totalChunks + 1)
   })
 })

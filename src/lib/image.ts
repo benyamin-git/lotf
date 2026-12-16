@@ -58,7 +58,7 @@ async function loadSource(file: Blob): Promise<{
 }
 
 export async function downscaleImage(file: Blob, opts: DownscaleOptions = {}): Promise<Blob> {
-  const { max = 512, type = 'image/webp', quality = 0.82 } = opts
+  const { max = 256, type = 'image/webp', quality = 0.78 } = opts
   const loaded = await loadSource(file)
   try {
     const { width, height } = fitWithin(loaded.width, loaded.height, max)
