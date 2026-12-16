@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ReactNode } from 'react'
 import type { ProfileSummary } from '../../shared/types'
 import { ApiError, fetchHome, listProfiles } from '../api/client'
+import { clearCache } from '../data/cache'
 import { clearProfileSession, clearSession, readSession, saveSession } from '../preferences'
 import { invalidateAvatarCache } from '../ui/avatarCache'
 
@@ -277,6 +278,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const invalidateProfileSession = useCallback(() => {
     clearProfileSession()
+    if (stateRef.current.activeProfileId) clearCache(stateRef.current.activeProfileId)
     invalidateAvatarCache()
     commit(
       {
@@ -292,6 +294,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const forgetDevice = useCallback(() => {
     clearSession()
+    clearCache()
     invalidateAvatarCache()
     commit(
       {
@@ -308,6 +311,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const changeServer = useCallback(() => {
     clearSession()
+    clearCache()
     invalidateAvatarCache()
     commit(
       {

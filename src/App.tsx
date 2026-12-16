@@ -4,11 +4,11 @@ import { SessionProvider, useSession } from './app/SessionProvider'
 import { AppShell } from './app/AppShell'
 import {
   HistoryPlaceholder,
-  HomePlaceholder,
   PeoplePlaceholder,
   ProfilePlaceholder,
   SettingsPlaceholder,
 } from './app/placeholder-pages'
+import { HomePage } from './features/home/HomePage'
 import { OnboardingWizard } from './features/onboarding/OnboardingWizard'
 import { ProfileSwitcherSheet } from './features/profiles/ProfileSwitcherSheet'
 import { useI18n } from './i18n'
@@ -39,7 +39,7 @@ function SplashScreen() {
 }
 
 function AuthenticatedShell() {
-  const { serverUrl, profileToken, activeProfile } = useSession()
+  const { serverUrl, profileToken, activeProfile, activeProfileId } = useSession()
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const closeSwitcher = useCallback(() => setSwitcherOpen(false), [])
   const avatar =
@@ -55,7 +55,11 @@ function AuthenticatedShell() {
     ) : undefined
   return (
     <>
-      <AppShell avatar={avatar} onAvatarClick={() => setSwitcherOpen(true)} />
+      <AppShell
+        key={activeProfileId ?? 'none'}
+        avatar={avatar}
+        onAvatarClick={() => setSwitcherOpen(true)}
+      />
       {switcherOpen ? <ProfileSwitcherSheet open onClose={closeSwitcher} /> : null}
     </>
   )
@@ -73,7 +77,7 @@ function AppGate() {
   return (
     <Routes>
       <Route element={<AuthenticatedShell />}>
-        <Route path="/home" element={<HomePlaceholder />} />
+        <Route path="/home" element={<HomePage />} />
         <Route path="/people" element={<PeoplePlaceholder />} />
         <Route path="/people/:id" element={<ProfilePlaceholder />} />
         <Route path="/history" element={<HistoryPlaceholder />} />

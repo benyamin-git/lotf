@@ -216,6 +216,7 @@ function transferPendingItem(
   return {
     kind,
     id: tx.id,
+    recordedBy: tx.recordedBy,
     from: tx.from,
     to: tx.to,
     amount: tx.amount,

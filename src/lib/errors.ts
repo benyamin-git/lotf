@@ -20,6 +20,12 @@ export function apiErrorKey(
       return 'errors.invalidProfile'
     case 'ALREADY_RESOLVED':
       return 'errors.alreadyResolved'
+    case 'ALREADY_REVERSED':
+      return 'errors.alreadyReversed'
+    case 'NOT_REVERSIBLE':
+      return 'errors.notReversible'
+    case 'INVALID_REVERSAL':
+      return 'errors.invalidReversal'
     case 'NOT_FOUND':
       return 'errors.notFound'
     case 'CONFLICT':

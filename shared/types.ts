@@ -61,6 +61,7 @@ interface RequestPendingBase {
 
 interface TransferPendingBase {
   id: string
+  recordedBy: ProfileRef
   from: ProfileRef
   to: ProfileRef
   amount: number
