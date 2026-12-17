@@ -4,7 +4,7 @@ Trust-based IOU ledger for a small friend group: installable PWA (`src/`) + Andr
 
 ## Design record
 
-Approved mockups (2026-12-16): `docs/mockups/mockups.html`, shots in `docs/mockups/shots/`, decisions in `docs/mockups/decisions.md`. Spec: `docs/superpowers/specs/2026-12-16-lotf-design.md`; implementation plan: `docs/superpowers/plans/2026-12-16-lotf.md`.
+Approved mockups (2026-12-16): `docs/mockups/mockups.html`, shots in `docs/mockups/shots/`, decisions in `docs/mockups/decisions.md`.
 
 - Hybrid house style: OLED black only, blue accent (`--primary #7daeec`), glass always on with no Settings theme/accent/glass toggle.
 - Top bar and floating bottom pill use glassy chrome (~40% dark fill, 18px blur, saturate 160%, sheen + inset edge). Hero balance panels are `glass-panel` with `primary-line`.

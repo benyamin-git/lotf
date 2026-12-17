@@ -12,7 +12,6 @@ export default defineConfig([
     'coverage',
     'src-tauri',
     'docs/mockups',
-    'docs/superpowers',
     '.superpowers',
     'test-results',
     'playwright-report',
