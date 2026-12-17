@@ -11,7 +11,7 @@ It ships as an installable PWA and a signed Android APK, backed by a free Cloudf
 - **Balances and relations**: overall balance per profile plus one-word pairwise tags (`Owes` / `بدهی`, `Owed` / `طلب`, `Settled` / `تسویه`) relative to the profile owner or viewer.
 - **Transfers, requests and confirmations**: transfers from your own profile are immediate; third-party proposals wait for the sending profile to confirm or decline; requests are accepted or declined by the target; pending items are private to involved parties and disappear from the app when declined or cancelled.
 - **Linked reversals**: full opposite-direction entries with an optional note; one active/confirmed reversal per original, reversal entries cannot be reversed, and a declined/cancelled reversal reopens the original.
-- **Profiles**: unique display name, optional bank card (16 digits, visible to members with copy), optional avatar downscaled in the browser to ≤512 px and stored in R2.
+- **Profiles**: unique display name, optional bank card (16 digits, visible to members with copy), optional avatar downscaled in the browser to ≤256 px and stored in R2 when configured or in D1 otherwise.
 - **History feed**: all confirmed transactions with notes, times and linked reversal chips; transaction detail opens in a bottom sheet.
 - **English + Persian from day 1**: language is asked first in the onboarding wizard, Persian uses Vazirmatn, RTL, Persian digits and Jalali dates; App font (JetBrains Mono + Vazirmatn) or System font is persisted before first paint.
 - **Freshness and offline reading**: polls every 10 seconds only while the tab is visible, refetches on focus and pull-to-refresh, and falls back to cached read-only last-seen data with an offline banner.
@@ -90,7 +90,7 @@ npx wrangler secret put GROUP_CODE    # use at least 24 random characters
 
 `GROUP_CODE` is the single shared secret; rotating it with `wrangler secret put GROUP_CODE` invalidates every device and profile token immediately.
 
-If R2 is not available on your Cloudflare account, you can deploy without the `r2_buckets` binding: profile photos then fall back to the D1 `avatars` table (applied by migration `0002_avatars.sql`) and everything else works the same. When R2 is configured, photos are stored under `avatars/<profileId>` in `lotf-avatars` and the D1 fallback row is cleared.
+If R2 is not available on your Cloudflare account, you can deploy without the `r2_buckets` binding: profile photos then fall back to the D1 `avatars` table (applied by migration `0002_avatars.sql`) and chunked uploads stage in `avatar_chunks` (`0003_avatar_chunks.sql`); everything else works the same. When R2 is configured, photos are stored under `avatars/<profileId>` in `lotf-avatars` and the D1 fallback row is cleared.
 
 ### 2. GitHub Pages (PWA)
 

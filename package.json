@@ -1,7 +1,7 @@
 {
   "name": "lotf",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.1.0",
   "description": "Trust-based IOU ledger for a small friend group (PWA + Android).",
   "license": "MIT",
   "author": "benyamin-git",

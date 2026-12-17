@@ -6,13 +6,13 @@ Lotf has **no in-app admin role**. The deployment owner moderates and operates t
 
 ## Resource reference
 
-| Resource      | Name / binding                                        | Notes                                                                     |
-| ------------- | ----------------------------------------------------- | ------------------------------------------------------------------------- |
-| Worker        | `lotf-api`                                            | `wrangler.jsonc`, entry `worker/index.ts`                                 |
-| D1 database   | `lotf-db` (`DB`)                                      | schema in `worker/migrations/0001_init.sql`                               |
-| R2 bucket     | `lotf-avatars` (`AVATARS`)                            | optional; avatars use `avatars/<profileId>`, otherwise D1 `avatars` table |
-| Worker secret | `GROUP_CODE`                                          | shared group code; rotate to revoke all tokens                            |
-| Tables        | `profiles`, `transactions`, `requests`, `rate_limits` | audit rows stay in D1 even when hidden from the app                       |
+| Resource      | Name / binding                                                                    | Notes                                                                     |
+| ------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Worker        | `lotf-api`                                                                        | `wrangler.jsonc`, entry `worker/index.ts`                                 |
+| D1 database   | `lotf-db` (`DB`)                                                                  | migrations in `worker/migrations/`                                        |
+| R2 bucket     | `lotf-avatars` (`AVATARS`)                                                        | optional; avatars use `avatars/<profileId>`, otherwise D1 `avatars` table |
+| Worker secret | `GROUP_CODE`                                                                      | shared group code; rotate to revoke all tokens                            |
+| Tables        | `profiles`, `transactions`, `requests`, `rate_limits`, `avatars`, `avatar_chunks` | audit rows stay in D1 even when hidden from the app                       |
 
 Useful wrappers (all accept `--remote` when run against production):
 
@@ -86,6 +86,7 @@ WHERE status = 'pending'
   AND (from_profile_id = '<PROFILE_ID>' OR to_profile_id = '<PROFILE_ID>' OR created_by_profile_id = '<PROFILE_ID>');
 
 -- Hide the profile and clear card/PIN/avatar metadata
+DELETE FROM avatar_chunks WHERE profile_id = '<PROFILE_ID>';
 DELETE FROM avatars WHERE profile_id = '<PROFILE_ID>';
 
 UPDATE profiles
@@ -161,8 +162,8 @@ npx wrangler d1 execute lotf-db --remote --command "DELETE FROM rate_limits WHER
 
 # Delete one R2 avatar object (D1 fallback row may also exist)
 npx wrangler r2 object delete lotf-avatars/avatars/<PROFILE_ID>
-# Clear the avatar (D1 fallback row + profile pointer) without removing the profile:
-npx wrangler d1 execute lotf-db --remote --command "DELETE FROM avatars WHERE profile_id = '<PROFILE_ID>'; UPDATE profiles SET avatar_key = NULL, avatar_updated_at = NULL WHERE id = '<PROFILE_ID>';"
+# Clear the avatar (staged chunks + D1 fallback row + profile pointer) without removing the profile:
+npx wrangler d1 execute lotf-db --remote --command "DELETE FROM avatar_chunks WHERE profile_id = '<PROFILE_ID>'; DELETE FROM avatars WHERE profile_id = '<PROFILE_ID>'; UPDATE profiles SET avatar_key = NULL, avatar_updated_at = NULL WHERE id = '<PROFILE_ID>';"
 ```
 
 Deleting an avatar object while `avatar_key` still points to it makes the avatar endpoint return 404 and the client falls back to initials; clearing the pointer keeps the profile summary accurate (`hasAvatar: false`).
