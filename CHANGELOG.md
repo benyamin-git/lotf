@@ -6,7 +6,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.1.3] - 2026-12-18
+## [0.1.1] - 2026-12-18
 
 ### Changed
 
@@ -47,6 +47,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   avatars complete over mobile networks where a single larger POST stalled; the
   Android APK and PWA share the same chunked upload flow.
 
-[Unreleased]: https://github.com/benyamin-git/lotf/compare/v0.1.3...HEAD
-[0.1.3]: https://github.com/benyamin-git/lotf/compare/v0.1.0...v0.1.3
+[Unreleased]: https://github.com/benyamin-git/lotf/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/benyamin-git/lotf/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/benyamin-git/lotf/releases/tag/v0.1.0
