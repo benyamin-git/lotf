@@ -23,3 +23,6 @@ src-tauri/gen/android/build/
 src-tauri/gen/android/app/build/
 dist-ssr/
 .superpowers/
+
+# Generated UI review captures
+docs/ui-review/

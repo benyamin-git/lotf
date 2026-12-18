@@ -2,7 +2,7 @@
 
 **Lotf** (لطف) is a trust-based IOU ledger for a small friend group. Record who paid for whom in whole **T** units (1 T = 1,000 toman), see every balance and transaction, and keep the record straight with linked full reversals instead of settlement flows.
 
-It ships as an installable PWA and a signed Android APK, backed by a free Cloudflare Worker + D1 + R2 deployment that each friend group can host for itself. The app is phone-only, OLED-dark, blue-accented, always glassy, and fully bilingual (English + Persian RTL with Persian digits and Jalali dates).
+It ships as an installable PWA and a signed Android APK, backed by a free Cloudflare Worker + D1 + R2 deployment that each friend group can host for itself. The app is phone-only, OLED-dark, blue-accented, glass-surfaced by default with a Settings → Appearance Glass effects toggle, and fully bilingual (English + Persian RTL with Persian digits and Jalali dates).
 
 ## Features
 
@@ -19,22 +19,24 @@ It ships as an installable PWA and a signed Android APK, backed by a free Cloudf
 
 ## Screenshots
 
-Approved phone mockups (390 × 844) live in [`docs/mockups/shots/`](docs/mockups/shots/):
+### Phone (PWA and Android)
 
-| Home                                    | People                                      | Profile                                            | History                                       |
-| --------------------------------------- | ------------------------------------------- | -------------------------------------------------- | --------------------------------------------- |
-| ![Home](docs/mockups/shots/08-home.png) | ![People](docs/mockups/shots/11-people.png) | ![Profile](docs/mockups/shots/12-profile-nima.png) | ![History](docs/mockups/shots/14-history.png) |
+Current app screenshots (390 × 844, dark OLED theme, sample data) live in [`docs/screenshots/`](docs/screenshots/):
 
-| Language step                                   | Onboarding PIN                        | Reversal sheet (fa)                                    | Settings                                        |
-| ----------------------------------------------- | ------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
-| ![Language](docs/mockups/shots/01-language.png) | ![PIN](docs/mockups/shots/05-pin.png) | ![Reverse](docs/mockups/shots/16-reverse-sheet-fa.png) | ![Settings](docs/mockups/shots/20-settings.png) |
+| Home                                                                                                                                        | People                                                                                                                      | Profile                                                                                                                          | History                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/screenshots/08-home.png" alt="Home screen in dark glass theme showing Sara's balance and pending confirmations" width="220"> | <img src="docs/screenshots/11-people.png" alt="People screen listing Kian and Nima with relative balance tags" width="220"> | <img src="docs/screenshots/12-profile-nima.png" alt="Profile screen for Nima showing balance and relative balances" width="220"> | <img src="docs/screenshots/14-history.png" alt="History feed of confirmed and reversed transactions with routes, amounts and times" width="220"> |
+
+| Language step                                                                                                          | Onboarding PIN                                                                                          | Reversal sheet (Persian)                                                                                                                                                  | Settings                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/01-language.png" alt="Onboarding language step with English and Persian cards" width="220"> | <img src="docs/screenshots/05-pin.png" alt="Onboarding PIN keypad step for Sara's profile" width="220"> | <img src="docs/screenshots/16-reverse-sheet-fa.png" alt="Persian right-to-left reverse-transaction sheet with original transaction details and reason field" width="220"> | <img src="docs/screenshots/20-settings.png" alt="Settings screen with profile, appearance controls including the Glass effects toggle, and security options" width="220"> |
 
 ## Install
 
 Once a deployment is published:
 
 - **PWA**: open the GitHub Pages URL (for example `https://<owner>.github.io/lotf/`) and use **Add to Home Screen** / **Install app**.
-- **Android APK**: download `Lotf-v<version>-android-universal.apk` from the repository's Releases (for example `Lotf-v0.1.0-android-universal.apk`) and install it.
+- **Android APK**: download `Lotf-v<version>-android-universal.apk` from the repository's Releases (for example `Lotf-v0.2.0-android-universal.apk`) and install it.
 
 First launch asks for language, then the server URL and group code your group shares, then your profile (or a new one) and its PIN. The app has no baked-in server URL, so the same PWA/APK build works with any deployment. After onboarding, the active profile is remembered on the device; the PIN is only needed to switch profiles or after **Forget this device** / **Change server**.
 
@@ -119,14 +121,14 @@ Version starts at `0.1.0`; tags use `vX.Y.Z`. Keep `package.json`, the tag, and 
 
 ```bash
 # after bumping package.json version
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 - **CI** checks format, lint, typecheck, unit + Worker tests, and the production build on every branch push and PR.
 - **Pages** deploys the PWA for the repository name base path.
 - **Worker** applies D1 migrations remotely and deploys the Worker.
-- **Release** verifies the tag matches `package.json`, builds the signed APK, collects it as `Lotf-v<version>-android-universal.apk`, and creates a draft GitHub Release with that versioned artifact for review.
+- **Release** verifies the tag matches `package.json`, builds the signed APK, collects it as `Lotf-v<version>-android-universal.apk`, and creates a draft GitHub Release with that versioned artifact for review. Published releases are normal releases (`prerelease: false`), including `v0.x` tags.
 
 Every downloadable artifact published by the workflows carries the exact release version in its filename.
 

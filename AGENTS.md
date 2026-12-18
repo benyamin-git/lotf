@@ -29,6 +29,7 @@ Approved mockups (2026-12-16): `docs/mockups/mockups.html`, shots in `docs/mocku
 - Local D1: `npm run db:migrate:local`; local Worker tests use `npm run test:worker` (Cloudflare `@cloudflare/vitest-plugin` with an isolated D1 state).
 - Icons: `npm run icons` (PWA icons from `public/logo.svg` plus the safe-zone `scripts/icon-foreground.png` for Android); `npm run icons:native` (`tauri icon` via `scripts/icon-manifest.json`, updating `src-tauri/icons/` and the Android mipmaps in `src-tauri/gen/android/app/src/main/res`). Mirror the Android set into `src-tauri/icons/android` after regenerating.
 - Android builds are offloaded to GitHub Actions; do not run Gradle/APK builds locally. `npm run tauri info` is the local Tauri check.
+- UI screenshot harness: `node scripts/ui-screenshots.mjs [outDir]` (Playwright; starts/stops isolated Worker `:7415` + Vite `:7414`, captures 36 review shots; default output `docs/ui-review/` is git-ignored; `docs/screenshots/` holds the README set).
 - Never deploy, push, create a release, or mutate GitHub/Cloudflare secrets without the owner's explicit approval for that action.
 
 ## Conventions
@@ -36,7 +37,8 @@ Approved mockups (2026-12-16): `docs/mockups/mockups.html`, shots in `docs/mocku
 - UI copy lives in `src/i18n/en.ts` and `src/i18n/fa.ts` with identical keys; no hardcoded copy in components. Keep new keys in both dictionaries (parity is tested).
 - Design tokens live in `src/styles/tokens.css` (semantic roles only); components use tokens/utilities, not raw hex.
 - Shared ledger math/validation is in `shared/`; it is imported by both the Worker and the client. Validation at the API boundary uses `shared/schemas.ts`.
-- Every downloadable release artifact carries the exact release tag version in its filename (e.g. `Lotf-v0.1.0-android-universal.apk`); `scripts/collect-artifacts.mjs` refuses a mismatched tag.
+- Every downloadable release artifact carries the exact release tag version in its filename (e.g. `Lotf-v0.2.0-android-universal.apk`); `scripts/collect-artifacts.mjs` refuses a mismatched tag.
+- Release workflow drafts publish as normal GitHub releases (`prerelease: false`), including `v0.x` tags; publishing remains an owner-approved manual step.
 - Moderation is out-of-band: see `docs/runbook.md` (code rotation, remove/restore profile, clear card/avatar, PIN reset via `scripts/pin-hash.mjs`, backups, rollback).
 - Local dev secrets live in git-ignored `.dev.vars`; never commit `.dev.vars`, keystores, or tokens.
 - Update `.ai-state` to a one-line status before finishing work.

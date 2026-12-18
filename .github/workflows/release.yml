@@ -139,7 +139,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           draft: true
-          prerelease: "${{ startsWith(github.ref_name, 'v0.') || contains(github.ref_name, '-') }}"
+          prerelease: false
           name: Lotf ${{ github.ref_name }}
           body: |
             Signed universal Android APK for Lotf ${{ github.ref_name }}.
