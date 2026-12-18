@@ -1,6 +1,6 @@
 [package]
 name = "lotf"
-version = "0.1.1"
+version = "0.2.0"
 description = "Trust-based IOU ledger for a small friend group."
 authors = ["benyamin-git"]
 license = "MIT"
