@@ -1,5 +1,6 @@
 import type { ProfileRef, TransactionDTO } from '../../../shared/types'
 import { useI18n } from '../../i18n'
+import { BidiText } from '../../ui/BidiText'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
 import { Sheet } from '../../ui/Sheet'
@@ -20,7 +21,8 @@ export function TransactionDetailSheet({
   const { t, formatT, formatDateTime } = useI18n()
   if (!open || !transaction) return null
   const name = (ref: ProfileRef) => ref.displayName ?? t('member.removed')
-  const route = t('feed.route', { from: name(transaction.from), to: name(transaction.to) })
+  const routeFrom = name(transaction.from)
+  const routeTo = name(transaction.to)
 
   return (
     <Sheet
@@ -37,30 +39,38 @@ export function TransactionDetailSheet({
     >
       <div className="glass-sub sheet-summary">
         <span className="t-label muted">{t('transaction.confirmedTransfer')}</span>
-        <span className="summary-route">{route}</span>
-        <span className="t-numeric primary-text num summary-amount">
+        <span className="summary-route">
+          <BidiText k="feed.route" vars={{ from: routeFrom, to: routeTo }} />
+        </span>
+        <span className="t-numeric num summary-amount">
           <bdi dir="ltr">{formatT(transaction.amount)}</bdi>
         </span>
-        {transaction.note ? <p className="summary-note">{transaction.note}</p> : null}
+        {transaction.note ? (
+          <p className="summary-note">
+            <bdi>{transaction.note}</bdi>
+          </p>
+        ) : null}
       </div>
-      <div className="group">
-        <div className="row">
+      <div className="group glass-sub">
+        <div className="row two-line">
           <div className="row-main">
-            <span className="row-sub">{t('transaction.recordedBy')}</span>
-            <span className="row-title">{name(transaction.recordedBy)}</span>
+            <span className="t-label muted">{t('transaction.recordedBy')}</span>
+            <span className="row-title">
+              <bdi>{name(transaction.recordedBy)}</bdi>
+            </span>
           </div>
         </div>
-        <div className="row">
+        <div className="row two-line">
           <div className="row-main">
-            <span className="row-sub">{t('transaction.date')}</span>
+            <span className="t-label muted">{t('transaction.date')}</span>
             <span className="row-title">{formatDateTime(transaction.createdAt)}</span>
           </div>
         </div>
-        <div className="row">
+        <div className="row two-line">
           <div className="row-main">
-            <span className="row-sub">{t('transaction.confirmedBy')}</span>
+            <span className="t-label muted">{t('transaction.confirmedBy')}</span>
             <span className="row-title">
-              {transaction.confirmedBy ? name(transaction.confirmedBy) : '—'}
+              {transaction.confirmedBy ? <bdi>{name(transaction.confirmedBy)}</bdi> : '—'}
             </span>
           </div>
           <span className="row-trail">

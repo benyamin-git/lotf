@@ -39,6 +39,18 @@ describe('Sheet', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('makes the background inert while open and restores it on close', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const trigger = screen.getByRole('button', { name: 'Open sheet' })
+    await user.click(trigger)
+    expect(trigger.parentElement).toHaveAttribute('aria-hidden', 'true')
+    expect(trigger.parentElement).toHaveAttribute('inert')
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(trigger.parentElement).not.toHaveAttribute('aria-hidden')
+    expect(trigger.parentElement).not.toHaveAttribute('inert')
+  })
+
   it('opens a modal dialog labelled by its title and focuses the first field', async () => {
     const user = userEvent.setup()
     render(<Harness />)
@@ -46,9 +58,11 @@ describe('Sheet', () => {
     await user.click(trigger)
     const dialog = screen.getByRole('dialog', { name: 'Transfer' })
     expect(dialog).toHaveAttribute('aria-modal', 'true')
-    expect(dialog.querySelector('h2')?.id).toBe(dialog.getAttribute('aria-labelledby'))
+    const title = dialog.querySelector('h2')
+    expect(title?.id).toBe(dialog.getAttribute('aria-labelledby'))
+    expect(title).toHaveClass('t-title')
     expect(screen.getByLabelText('Amount')).toHaveFocus()
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('btn-text')
   })
 
   it('closes on Escape, restores focus and calls onClose', () => {

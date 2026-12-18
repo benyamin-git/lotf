@@ -6,6 +6,7 @@ import { useSession } from '../../app/SessionProvider'
 import { useI18n } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
 import { toLocaleDigits } from '../../lib/format'
+import { BidiText } from '../../ui/BidiText'
 import { Button } from '../../ui/Button'
 import { Field } from '../../ui/Field'
 import { Notice } from '../../ui/Notice'
@@ -61,9 +62,11 @@ export function TransferSheet({
     (list ?? []).map((member) => ({
       value: member.profile.id,
       label:
-        member.profile.id === activeProfile.id
-          ? t('transfer.youOption', { name: memberName(member.profile) })
-          : memberName(member.profile),
+        member.profile.id === activeProfile.id ? (
+          <BidiText k="transfer.youOption" vars={{ name: memberName(member.profile) }} />
+        ) : (
+          <bdi>{memberName(member.profile)}</bdi>
+        ),
       leading: (
         <ProfileAvatar
           profileId={member.profile.id}
@@ -173,24 +176,27 @@ export function TransferSheet({
             helper={t('transfer.amountHelper')}
             error={amountError}
           >
-            <div className="input-wrap">
-              <input
-                id="transfer-amount"
-                className={`input glass-field num${amountError ? ' invalid' : ''}`}
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                value={amount}
-                aria-invalid={amountError ? true : undefined}
-                onChange={(event) => {
-                  setAmount(normalizeDigits(event.target.value))
-                  if (amountError) setAmountError(null)
-                }}
-              />
-              <span className="input-suffix" aria-hidden="true">
-                T
-              </span>
-            </div>
+            {({ describedBy, invalid }) => (
+              <div className="input-wrap">
+                <input
+                  id="transfer-amount"
+                  className={`input glass-field num${invalid ? ' invalid' : ''}`}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={amount}
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid || undefined}
+                  onChange={(event) => {
+                    setAmount(normalizeDigits(event.target.value))
+                    if (amountError) setAmountError(null)
+                  }}
+                />
+                <span className="input-suffix" aria-hidden="true">
+                  T
+                </span>
+              </div>
+            )}
           </Field>
           <Field
             htmlFor="transfer-note"
@@ -201,22 +207,28 @@ export function TransferSheet({
             })}
             error={noteError}
           >
-            <input
-              id="transfer-note"
-              className={`input glass-field${noteError ? ' invalid' : ''}`}
-              type="text"
-              autoComplete="off"
-              value={note}
-              aria-invalid={noteError ? true : undefined}
-              onChange={(event) => {
-                setNote(event.target.value)
-                if (noteError) setNoteError(null)
-              }}
-            />
+            {({ describedBy, invalid }) => (
+              <input
+                id="transfer-note"
+                className={`input glass-field${invalid ? ' invalid' : ''}`}
+                type="text"
+                autoComplete="off"
+                value={note}
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                onChange={(event) => {
+                  setNote(event.target.value)
+                  if (noteError) setNoteError(null)
+                }}
+              />
+            )}
           </Field>
           {thirdParty && fromMember ? (
             <Notice>
-              {t('transfer.thirdPartyNotice', { name: memberName(fromMember.profile) })}
+              <BidiText
+                k="transfer.thirdPartyNotice"
+                vars={{ name: memberName(fromMember.profile) }}
+              />
             </Notice>
           ) : null}
           {formError ? (

@@ -1,8 +1,9 @@
-import type { FontMode, Language } from '../shared/types'
+import type { FontMode, GlassMode, Language } from '../shared/types'
 
 export const STORAGE_KEYS = {
   language: 'lotf.language',
   font: 'lotf.font',
+  glass: 'lotf.glass',
   serverUrl: 'lotf.serverUrl',
   deviceToken: 'lotf.deviceToken',
   profileToken: 'lotf.profileToken',
@@ -59,6 +60,16 @@ export function readFontMode(): FontMode {
 
 export function saveFontMode(font: FontMode): void {
   writeRaw(STORAGE_KEYS.font, font)
+}
+
+export const DEFAULT_GLASS: GlassMode = 'on'
+
+export function readGlassMode(): GlassMode {
+  return readRaw(STORAGE_KEYS.glass) === 'off' ? 'off' : DEFAULT_GLASS
+}
+
+export function saveGlassMode(glass: GlassMode): void {
+  writeRaw(STORAGE_KEYS.glass, glass === 'off' ? 'off' : 'on')
 }
 
 export function readSession(): Session {

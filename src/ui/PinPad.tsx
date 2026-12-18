@@ -46,7 +46,7 @@ export function PinPad({ value, onChange, maxLength = 6, error, disabled = false
           <button
             key={digit}
             type="button"
-            className="keypad-key glass-tint num"
+            className="keypad-key glass-tile state-layer num"
             disabled={disabled}
             onClick={() => press(digit)}
           >
@@ -62,7 +62,7 @@ export function PinPad({ value, onChange, maxLength = 6, error, disabled = false
         />
         <button
           type="button"
-          className="keypad-key glass-tint num"
+          className="keypad-key glass-tile state-layer num"
           disabled={disabled}
           onClick={() => press('0')}
         >
@@ -70,7 +70,7 @@ export function PinPad({ value, onChange, maxLength = 6, error, disabled = false
         </button>
         <button
           type="button"
-          className="keypad-key glass-tint"
+          className="keypad-key glass-tile state-layer"
           aria-label={t('pin.backspace')}
           disabled={disabled}
           onClick={backspace}

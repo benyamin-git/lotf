@@ -7,6 +7,7 @@ import { useSession } from '../../app/SessionProvider'
 import { useI18n } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
 import { toLocaleDigits } from '../../lib/format'
+import { BidiText } from '../../ui/BidiText'
 import { Button } from '../../ui/Button'
 import { Field } from '../../ui/Field'
 import { Notice } from '../../ui/Notice'
@@ -44,14 +45,8 @@ export function ReverseSheet({
 
   const draft = reversalDraft(transaction)
   const name = (ref: ProfileRef) => ref.displayName ?? t('member.removed')
-  const originalRoute = t('feed.route', {
-    from: name(transaction.from),
-    to: name(transaction.to),
-  })
-  const reversalRoute = t('feed.route', {
-    from: name(transaction.to),
-    to: name(transaction.from),
-  })
+  const originalFrom = name(transaction.from)
+  const originalTo = name(transaction.to)
   const thirdParty = draft.fromProfileId !== activeProfileId
   const noteLength = Array.from(note).length
 
@@ -94,31 +89,40 @@ export function ReverseSheet({
       onClose={onClose}
       footer={
         <div className="btn-row">
-          <Button disabled={offline || submitting} onClick={() => void submit()}>
-            {t('reverse.submit')}
-          </Button>
           <Button variant="tonal" onClick={onClose}>
             {t('action.dismiss')}
+          </Button>
+          <Button disabled={offline || submitting} onClick={() => void submit()}>
+            {t('reverse.submit')}
           </Button>
         </div>
       }
     >
       <div className="glass-sub sheet-summary">
         <span className="t-label muted">{t('reverse.reversalEntry')}</span>
-        <span className="summary-route">{reversalRoute}</span>
-        <span className="t-numeric primary-text num summary-amount">
+        <span className="summary-route">
+          <BidiText k="feed.route" vars={{ from: originalTo, to: originalFrom }} />
+        </span>
+        <span className="t-numeric num summary-amount">
           <bdi dir="ltr">{formatT(transaction.amount)}</bdi>
         </span>
       </div>
       <div className="glass-sub sheet-summary">
         <span className="t-label muted">{t('reverse.originalEntry')}</span>
         <span className="summary-route">
-          {originalRoute} · <bdi dir="ltr">{formatT(transaction.amount)}</bdi>
-          {transaction.note ? ` · ${transaction.note}` : ''}
+          <BidiText k="feed.route" vars={{ from: originalFrom, to: originalTo }} />
         </span>
-        <span className="t-micro muted">
-          {formatDateTime(transaction.createdAt)} · {t('feed.confirmed')}
-        </span>
+        <div className="summary-meta">
+          <span className="t-body num">
+            <bdi dir="ltr">{formatT(transaction.amount)}</bdi>
+          </span>
+          <span className="t-micro muted">{formatDateTime(transaction.createdAt)}</span>
+        </div>
+        {transaction.note ? (
+          <p className="summary-note">
+            <bdi>{transaction.note}</bdi>
+          </p>
+        ) : null}
       </div>
       <Field
         htmlFor="reverse-note"
@@ -130,18 +134,21 @@ export function ReverseSheet({
         helper={t('reverse.noteHelper')}
         error={noteError}
       >
-        <input
-          id="reverse-note"
-          className={`input glass-field${noteError ? ' invalid' : ''}`}
-          type="text"
-          autoComplete="off"
-          value={note}
-          aria-invalid={noteError ? true : undefined}
-          onChange={(event) => {
-            setNote(event.target.value)
-            if (noteError) setNoteError(null)
-          }}
-        />
+        {({ describedBy, invalid }) => (
+          <input
+            id="reverse-note"
+            className={`input glass-field${invalid ? ' invalid' : ''}`}
+            type="text"
+            autoComplete="off"
+            value={note}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(event) => {
+              setNote(event.target.value)
+              if (noteError) setNoteError(null)
+            }}
+          />
+        )}
       </Field>
       {thirdParty ? <Notice>{t('reverse.notice')}</Notice> : null}
       {formError ? (

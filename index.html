@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-font="app">
+<html lang="en" dir="ltr" data-font="app" data-glass="on">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -8,6 +8,14 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%logo.svg" />
     <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
     <title>Lotf</title>
+    <script>
+      try {
+        document.documentElement.dataset.glass =
+          localStorage.getItem('lotf.glass') === 'off' ? 'off' : 'on'
+      } catch (error) {
+        document.documentElement.dataset.glass = 'on'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

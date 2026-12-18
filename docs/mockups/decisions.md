@@ -1,5 +1,13 @@
 # Lotf phone mockups — decisions
 
+**Updated 2026-12-18 (UI overhaul pass):** The live implementation now follows the latest `design` + `glass` skills and ClyTrade v0.13.3 parity, superseding the older mockup details below where they conflict:
+
+- Settings → Appearance includes a **Glass effects** toggle (default on, persisted pre-paint as `lotf.glass`); off maps to opaque OLED rungs with restored hairlines and control-outline borders. Theme and accent controls still do not ship.
+- Glass recipe copied from ClyTrade v0.13.3: OLED quiet-field pool `.09/.032`, 22 pinned glass/backdrop tokens, one 9px/115% blur tier; floating `glass-panel glass-chrome` top bar stack with one shared lift and no last-bar border in glass-on; the floating bottom pill uses the same chrome material (nav layout unchanged); sheets use `glass-panel glass-sheet`; menus/select popovers use `glass-menu`.
+- Hero balance panels use the opaque `primary-surface` accent feature panel with a `primary-line` border and primary/loss key value, not a blurred glass panel.
+- Brand mark renders the approved white ⇄ arrows on black (`public/logo.svg`) instead of the placeholder "L" tile; the app header uses it, and the Home profile strip drops the duplicate avatar tile while the top-bar avatar remains the `Your profile` switcher.
+- The app follows the current glass focus/fallback contract (single focus ring, 9px blur tier, reduced-transparency/blur-unsupported/forced-colors rules) and the updated design details in `AGENTS.md`; the notes below remain the historical 2026-12-16 mockup approval record.
+
 **Approved:** 2026-12-16
 **Style direction:** Hybrid house style — Focused palette (OLED only, blue accent) with glass always on (no Settings toggle) and Full's App/System font setting; JetBrains Mono + Vazirmatn with System font option; Persian digits + Jalali dates in fa, Latin digits + Gregorian dates in en
 **Coverage:** OLED only · one cohesive direction · phone web frame 390×844 (21 screens) · English LTR + Persian RTL screens · Android safe-area notes · no desktop viewports

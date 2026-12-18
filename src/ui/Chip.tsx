@@ -10,7 +10,12 @@ export interface ChipProps {
 }
 
 export function Chip({ tone = 'neutral', dot = true, className, children }: ChipProps) {
-  const classes = ['chip', tone === 'neutral' ? '' : `chip-${tone}`, className ?? '']
+  const classes = [
+    'chip',
+    tone === 'primary' ? '' : 'glass-tint',
+    tone === 'neutral' ? '' : `chip-${tone}`,
+    className ?? '',
+  ]
     .filter(Boolean)
     .join(' ')
   return (

@@ -62,7 +62,7 @@ export function ProfileAvatar({
     )
   }
   return (
-    <span className={`avatar${sizeClass}`} aria-hidden="true">
+    <span className={`avatar glass-tile${sizeClass}`} aria-hidden="true">
       {initialFor(displayName)}
     </span>
   )

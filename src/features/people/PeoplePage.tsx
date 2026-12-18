@@ -15,7 +15,7 @@ import { EmptyState } from '../../ui/EmptyState'
 import { ProfileAvatar } from '../../ui/ProfileAvatar'
 import { ProfileSwitcherSheet } from '../profiles/ProfileSwitcherSheet'
 import { RelationTag } from '../RelationTag'
-import { balanceTone } from '../relation'
+import { balanceTone, relationFromBalance } from '../relation'
 
 export function PeoplePage() {
   const { t, lang, formatT } = useI18n()
@@ -74,16 +74,19 @@ export function PeoplePage() {
       <div className="page-head">
         <h1 className="t-heading">{t('people.title')}</h1>
         <span className="t-micro muted">
-          {t('people.subtitle', { count: toLocaleDigits(data.memberCount, lang) })}
+          {t(others.length === 1 ? 'people.subtitleOne' : 'people.subtitle', {
+            count: toLocaleDigits(others.length, lang),
+          })}
         </span>
       </div>
       {others.length === 0 ? (
         <EmptyState title={t('people.empty')} />
       ) : (
-        <div className="group">
+        <div className="group glass-sub">
           {others.map((member) => {
             const name = member.profile.displayName ?? t('member.removed')
             const tone = balanceTone(member.balance)
+            const direction = relationFromBalance(member.balance)
             return (
               <Link
                 key={member.profile.id}
@@ -98,9 +101,11 @@ export function PeoplePage() {
                   serverUrl={serverUrl ?? ''}
                 />
                 <span className="row-main">
-                  <span className="row-title">{name}</span>
+                  <span className="row-title">
+                    <bdi>{name}</bdi>
+                  </span>
                   <span className="row-sub">
-                    <RelationTag direction={member.viewerRelation?.direction ?? 'settled'} />
+                    <RelationTag direction={direction} />
                   </span>
                 </span>
                 <span className="row-trail">

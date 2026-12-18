@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PendingItem } from '../../../shared/types'
 import {
@@ -14,6 +14,7 @@ import { useSession } from '../../app/SessionProvider'
 import { useI18n } from '../../i18n'
 import type { TranslationKey } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
+import { BidiText } from '../../ui/BidiText'
 import { Button } from '../../ui/Button'
 
 export interface PendingCardProps {
@@ -25,6 +26,16 @@ export interface PendingCardProps {
 }
 
 type Action = 'accept' | 'decline' | 'confirm' | 'cancel'
+
+function joinParts(parts: ReactNode[]) {
+  const present = parts.filter((part) => part !== null && part !== undefined && part !== false)
+  return present.map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 ? ' · ' : null}
+      {part}
+    </Fragment>
+  ))
+}
 
 export function PendingCard({
   item,
@@ -39,6 +50,12 @@ export function PendingCard({
   const [errorKey, setErrorKey] = useState<TranslationKey | null>(null)
 
   const refName = (ref: { displayName: string | null }) => ref.displayName ?? t('member.removed')
+  const noteNode = item.note ? <bdi key="note">“{item.note}”</bdi> : null
+  const amountNode = (
+    <bdi key="amount" dir="ltr">
+      {formatT(item.amount)}
+    </bdi>
+  )
 
   async function run(action: Action) {
     if (busy || offline) return
@@ -69,7 +86,6 @@ export function PendingCard({
   }
 
   const disabled = offline || busy
-  const notePart = item.note ? `“${item.note}”` : null
 
   let content: ReactNode
   if (item.kind === 'request_received') {
@@ -78,10 +94,14 @@ export function PendingCard({
       <article className="glass-sub pending-card">
         <div>
           <div className="pending-title">
-            {t('pending.requestReceived', { name, amount: formatT(item.amount) })}
+            <BidiText
+              k="pending.requestReceived"
+              vars={{ name, amount: formatT(item.amount) }}
+              ltr={['amount']}
+            />
           </div>
           <div className="pending-sub">
-            {[notePart, t('pending.waitingForAnswer')].filter(Boolean).join(' · ')}
+            {joinParts([noteNode, <bdi key="waiting">{t('pending.waitingForAnswer')}</bdi>])}
           </div>
         </div>
         <div className="pending-actions">
@@ -103,17 +123,26 @@ export function PendingCard({
     const name = refName(item.profile)
     content = (
       <article className="glass-sub pending-card pending-out">
-        <div>
-          <div className="pending-title">
-            {t('pending.requestSent', { name, amount: formatT(item.amount) })}
-          </div>
-          <div className="pending-sub">
-            {[notePart, t('pending.waitingFor', { name })].filter(Boolean).join(' · ')}
-          </div>
+        <div className="pending-title">
+          <BidiText
+            k="pending.requestSent"
+            vars={{ name, amount: formatT(item.amount) }}
+            ltr={['amount']}
+          />
         </div>
-        <Button variant="text" disabled={disabled} onClick={() => void run('cancel')}>
-          {t('action.cancel')}
-        </Button>
+        <div className="pending-meta-row">
+          <div className="pending-sub">
+            {joinParts([
+              noteNode,
+              <bdi key="waiting">
+                <BidiText k="pending.waitingFor" vars={{ name }} />
+              </bdi>,
+            ])}
+          </div>
+          <Button variant="text" disabled={disabled} onClick={() => void run('cancel')}>
+            {t('action.cancel')}
+          </Button>
+        </div>
         {errorKey ? (
           <span className="field-error" role="alert">
             {t(errorKey)}
@@ -123,16 +152,23 @@ export function PendingCard({
     )
   } else if (item.kind === 'transfer_confirm') {
     const toName = refName(item.to)
-    const subParts = [t('pending.selfRoute', { name: toName }), formatT(item.amount)]
-    if (item.note) subParts.push(`“${item.note}”`)
-    if (item.reversesTransactionId) subParts.push(t('pending.reversal'))
+    const subParts: ReactNode[] = [
+      <bdi key="route">
+        <BidiText k="pending.selfRoute" vars={{ name: toName }} />
+      </bdi>,
+      amountNode,
+    ]
+    if (item.note) subParts.push(noteNode)
+    if (item.reversesTransactionId) {
+      subParts.push(<bdi key="reversal">{t('pending.reversal')}</bdi>)
+    }
     content = (
       <article className="glass-sub pending-card">
         <div>
           <div className="pending-title">
-            {t('pending.transferConfirm', { name: refName(item.recordedBy) })}
+            <BidiText k="pending.transferConfirm" vars={{ name: refName(item.recordedBy) }} />
           </div>
-          <div className="pending-sub">{subParts.join(' · ')}</div>
+          <div className="pending-sub">{joinParts(subParts)}</div>
         </div>
         <div className="pending-actions">
           <Button variant="tonal" disabled={disabled} onClick={() => void run('confirm')}>
@@ -152,20 +188,27 @@ export function PendingCard({
   } else {
     const fromName = refName(item.from)
     const toName = refName(item.to)
-    const subParts = [t('feed.route', { from: fromName, to: toName }), formatT(item.amount)]
-    if (item.note) subParts.push(`“${item.note}”`)
-    if (item.reversesTransactionId) subParts.push(t('pending.reversal'))
+    const subParts: ReactNode[] = [
+      <bdi key="route">
+        <BidiText k="feed.route" vars={{ from: fromName, to: toName }} />
+      </bdi>,
+      amountNode,
+    ]
+    if (item.note) subParts.push(noteNode)
+    if (item.reversesTransactionId) {
+      subParts.push(<bdi key="reversal">{t('pending.reversal')}</bdi>)
+    }
     content = (
       <article className="glass-sub pending-card pending-out">
-        <div>
-          <div className="pending-title">
-            {t('pending.transferSent', { from: fromName, to: toName })}
-          </div>
-          <div className="pending-sub">{subParts.join(' · ')}</div>
+        <div className="pending-title">
+          <BidiText k="pending.transferSent" vars={{ from: fromName, to: toName }} />
         </div>
-        <Button variant="text" disabled={disabled} onClick={() => void run('cancel')}>
-          {t('action.cancel')}
-        </Button>
+        <div className="pending-meta-row">
+          <div className="pending-sub">{joinParts(subParts)}</div>
+          <Button variant="text" disabled={disabled} onClick={() => void run('cancel')}>
+            {t('action.cancel')}
+          </Button>
+        </div>
         {errorKey ? (
           <span className="field-error" role="alert">
             {t(errorKey)}

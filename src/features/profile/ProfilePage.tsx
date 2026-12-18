@@ -8,16 +8,18 @@ import { useSession } from '../../app/SessionProvider'
 import { useRegisterRefresh } from '../../app/RefreshProvider'
 import { useCachedResource } from '../../data/useCachedResource'
 import { useI18n } from '../../i18n'
+import type { TranslationKey } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
 import { EmptyState } from '../../ui/EmptyState'
+import { BidiText } from '../../ui/BidiText'
 import { FeedCard } from '../../ui/FeedCard'
 import { ProfileAvatar } from '../../ui/ProfileAvatar'
 import { ReverseSheet } from '../transactions/ReverseSheet'
 import { TransactionDetailSheet } from '../transactions/TransactionDetailSheet'
 import { RelationTag } from '../RelationTag'
-import { balanceTone, relationTone } from '../relation'
+import { balanceValueClass, relationTone } from '../relation'
 
 export function ProfilePage() {
   const { id = '' } = useParams()
@@ -64,7 +66,7 @@ export function ProfilePage() {
     if (error instanceof ApiError && error.status === 404) {
       return (
         <EmptyState title={t('profile.notFound')}>
-          <Link to="/people" className="btn btn-tonal btn-block">
+          <Link to="/people" className="btn btn-tonal glass-tint btn-block">
             {t('nav.people')}
           </Link>
         </EmptyState>
@@ -84,13 +86,14 @@ export function ProfilePage() {
 
   const { profile, relations, history } = data
   const name = profile.displayName ?? t('member.removed')
-  const tone = balanceTone(profile.balance)
-  const balanceNote =
+  const balanceNoteKey: TranslationKey =
     profile.balance < 0
-      ? t('profile.owesNote', { name, amount: formatT(Math.abs(profile.balance)) })
+      ? 'profile.owesNote'
       : profile.balance > 0
-        ? t('profile.owedNote', { name, amount: formatT(Math.abs(profile.balance)) })
-        : t('profile.settledNote')
+        ? 'profile.owedNote'
+        : 'profile.settledNote'
+  const balanceNoteVars: Record<string, string> =
+    profile.balance === 0 ? {} : { name, amount: formatT(Math.abs(profile.balance)) }
 
   async function copyCard() {
     if (!profile.cardNumber) return
@@ -115,7 +118,7 @@ export function ProfilePage() {
           <span className="t-micro muted">{t('offline.body')}</span>
         </section>
       ) : null}
-      <section className="glass-panel accent-panel profile-hero">
+      <section className="accent-panel profile-hero">
         <div className="profile-hero-top">
           <ProfileAvatar
             profileId={profile.id}
@@ -164,11 +167,11 @@ export function ProfilePage() {
         ) : null}
         <div className="balance-block">
           <span className="t-label muted">{t('profile.overallBalance')}</span>
-          <span className={`t-numeric num${tone === 'muted' ? ' accent-value' : ` ${tone}`}`}>
+          <span className={`t-numeric num ${balanceValueClass(profile.balance)}`}>
             <bdi dir="ltr">{formatT(profile.balance, { sign: true })}</bdi>
           </span>
-          <span className={`t-micro${tone === 'muted' ? ' muted' : ` ${tone}`}`}>
-            {balanceNote}
+          <span className="t-micro muted">
+            <BidiText k={balanceNoteKey} vars={balanceNoteVars} ltr={['amount']} />
           </span>
         </div>
       </section>
@@ -178,10 +181,16 @@ export function ProfilePage() {
             <span className="t-label">{t('profile.relativeBalances')}</span>
           </div>
         </div>
-        <div className="group">
+        <div className="group glass-sub">
           {relations.map((relation) => {
             const relationName = relation.profile.displayName ?? t('member.removed')
             const settled = relation.direction === 'settled'
+            const signedAmount =
+              relation.direction === 'owes'
+                ? -relation.amount
+                : relation.direction === 'owed'
+                  ? relation.amount
+                  : 0
             return (
               <div key={relation.profile.id} className="row">
                 <ProfileAvatar
@@ -193,14 +202,16 @@ export function ProfilePage() {
                   size="sm"
                 />
                 <div className="row-main">
-                  <span className={`row-title${settled ? ' muted' : ''}`}>{relationName}</span>
+                  <span className={`row-title${settled ? ' muted' : ''}`}>
+                    <bdi>{relationName}</bdi>
+                  </span>
                 </div>
                 <span className="row-trail">
                   <RelationTag direction={relation.direction} />
                   <span
                     className={`relation-amount num${settled ? ' muted' : ` ${relationTone(relation.direction)}`}`}
                   >
-                    <bdi dir="ltr">{formatT(relation.amount)}</bdi>
+                    <bdi dir="ltr">{formatT(signedAmount, { sign: true })}</bdi>
                   </span>
                 </span>
               </div>

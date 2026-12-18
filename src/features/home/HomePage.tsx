@@ -7,18 +7,19 @@ import { useRegisterRefresh } from '../../app/RefreshProvider'
 import { useCachedResource } from '../../data/useCachedResource'
 import { useI18n } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
+import { toLocaleDigits } from '../../lib/format'
 import { Button } from '../../ui/Button'
 import { Chip } from '../../ui/Chip'
 import { EmptyState } from '../../ui/EmptyState'
-import { ProfileAvatar } from '../../ui/ProfileAvatar'
 import { RequestSheet } from '../transactions/RequestSheet'
 import { TransferSheet } from '../transactions/TransferSheet'
+import { balanceValueClass } from '../relation'
 import { PendingCard } from './PendingCard'
 
 type SheetKind = 'transfer' | 'request' | null
 
 export function HomePage() {
-  const { t, formatT } = useI18n()
+  const { t, lang, formatT } = useI18n()
   const {
     serverUrl,
     profileToken,
@@ -83,7 +84,7 @@ export function HomePage() {
   const pending = data.pending
 
   return (
-    <>
+    <div className="home-page">
       <h1 className="visually-hidden">{t('nav.home')}</h1>
       {offline ? (
         <section className="glass-sub offline-banner" aria-live="polite">
@@ -92,27 +93,17 @@ export function HomePage() {
         </section>
       ) : null}
       <section className="profile-strip">
-        <ProfileAvatar
-          profileId={data.profile.id}
-          hasAvatar={data.profile.hasAvatar}
-          displayName={data.profile.displayName}
-          token={profileToken ?? ''}
-          serverUrl={serverUrl ?? ''}
-        />
-        <div className="txt">
-          <div className="t-title">{data.profile.displayName}</div>
-          <div className="t-micro muted">{t('home.signedIn')}</div>
+        <div className="profile-strip-line">
+          <span className="t-title">{data.profile.displayName}</span>
+          <span className="t-micro muted">{t('home.signedIn')}</span>
         </div>
       </section>
-      <section className="glass-panel accent-panel hero-panel">
+      <section className="accent-panel hero-panel">
         <span className="t-label muted">{t('home.yourBalance')}</span>
-        <span
-          className={`t-numeric num${balance < 0 ? ' loss' : ' accent-value'}`}
-          data-testid="home-balance"
-        >
+        <span className={`t-numeric num ${balanceValueClass(balance)}`} data-testid="home-balance">
           <bdi dir="ltr">{formatT(balance, { sign: true })}</bdi>
         </span>
-        <span className={`t-micro${balance < 0 ? ' loss' : ' muted'}`}>{balanceHint}</span>
+        <span className="t-micro muted">{balanceHint}</span>
       </section>
       <div className="btn-row">
         <Button disabled={offline} onClick={() => setSheet('transfer')}>
@@ -128,7 +119,9 @@ export function HomePage() {
         <div className="section-head">
           <div className="section-title">
             <span className="t-label">{t('home.attention')}</span>
-            {pending.length > 0 ? <span className="count">{pending.length}</span> : null}
+            {pending.length > 0 ? (
+              <span className="count glass-tint">{toLocaleDigits(pending.length, lang)}</span>
+            ) : null}
           </div>
         </div>
         {pending.length === 0 ? (
@@ -170,6 +163,6 @@ export function HomePage() {
           onDone={handleChanged}
         />
       ) : null}
-    </>
+    </div>
   )
 }

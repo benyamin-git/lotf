@@ -6,8 +6,10 @@ import { useSession } from '../../app/SessionProvider'
 import { useI18n } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
 import { toLocaleDigits } from '../../lib/format'
+import { BidiText } from '../../ui/BidiText'
 import { Button } from '../../ui/Button'
 import { Field } from '../../ui/Field'
+import { Notice } from '../../ui/Notice'
 import { ProfileAvatar } from '../../ui/ProfileAvatar'
 import { SelectField } from '../../ui/SelectField'
 import { Sheet } from '../../ui/Sheet'
@@ -56,7 +58,7 @@ export function RequestSheet({
 
   const targetOptions = targets.map((member) => ({
     value: member.profile.id,
-    label: member.profile.displayName ?? t('member.removed'),
+    label: <bdi>{member.profile.displayName ?? t('member.removed')}</bdi>,
     leading: (
       <ProfileAvatar
         profileId={member.profile.id}
@@ -158,7 +160,9 @@ export function RequestSheet({
                 serverUrl={serverUrl}
                 size="sm"
               />
-              <span>{t('request.you', { name: activeProfile.displayName })}</span>
+              <span>
+                <BidiText k="request.you" vars={{ name: activeProfile.displayName }} />
+              </span>
             </div>
           </Field>
           <Field
@@ -167,24 +171,27 @@ export function RequestSheet({
             helper={t('transfer.amountHelper')}
             error={amountError}
           >
-            <div className="input-wrap">
-              <input
-                id="request-amount"
-                className={`input glass-field num${amountError ? ' invalid' : ''}`}
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                value={amount}
-                aria-invalid={amountError ? true : undefined}
-                onChange={(event) => {
-                  setAmount(normalizeDigits(event.target.value))
-                  if (amountError) setAmountError(null)
-                }}
-              />
-              <span className="input-suffix" aria-hidden="true">
-                T
-              </span>
-            </div>
+            {({ describedBy, invalid }) => (
+              <div className="input-wrap">
+                <input
+                  id="request-amount"
+                  className={`input glass-field num${invalid ? ' invalid' : ''}`}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={amount}
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid || undefined}
+                  onChange={(event) => {
+                    setAmount(normalizeDigits(event.target.value))
+                    if (amountError) setAmountError(null)
+                  }}
+                />
+                <span className="input-suffix" aria-hidden="true">
+                  T
+                </span>
+              </div>
+            )}
           </Field>
           <Field
             htmlFor="request-note"
@@ -195,21 +202,26 @@ export function RequestSheet({
             })}
             error={noteError}
           >
-            <input
-              id="request-note"
-              className={`input glass-field${noteError ? ' invalid' : ''}`}
-              type="text"
-              autoComplete="off"
-              value={note}
-              aria-invalid={noteError ? true : undefined}
-              onChange={(event) => {
-                setNote(event.target.value)
-                if (noteError) setNoteError(null)
-              }}
-            />
+            {({ describedBy, invalid }) => (
+              <input
+                id="request-note"
+                className={`input glass-field${invalid ? ' invalid' : ''}`}
+                type="text"
+                autoComplete="off"
+                value={note}
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                onChange={(event) => {
+                  setNote(event.target.value)
+                  if (noteError) setNoteError(null)
+                }}
+              />
+            )}
           </Field>
           {targetName ? (
-            <span className="helper">{t('request.helper', { name: targetName })}</span>
+            <Notice>
+              <BidiText k="request.helper" vars={{ name: targetName }} />
+            </Notice>
           ) : null}
           {formError ? (
             <span className="field-error" role="alert">

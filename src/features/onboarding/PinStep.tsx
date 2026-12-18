@@ -5,6 +5,7 @@ import { useSession } from '../../app/SessionProvider'
 import { useI18n } from '../../i18n'
 import type { TranslationKey } from '../../i18n'
 import { apiErrorKey } from '../../lib/errors'
+import { BidiText } from '../../ui/BidiText'
 import { Button } from '../../ui/Button'
 import { PinPad } from '../../ui/PinPad'
 import { ProfileAvatar } from '../../ui/ProfileAvatar'
@@ -47,7 +48,9 @@ export function PinStep({ profile }: PinStepProps) {
       <div className="wizard-body">
         <div>
           <h1 className="t-display">{t('pin.title')}</h1>
-          <p className="t-prose muted">{t('pin.subtitle', { name: profile.displayName })}</p>
+          <p className="t-prose muted">
+            <BidiText k="pin.subtitle" vars={{ name: profile.displayName }} />
+          </p>
         </div>
         <div className="who-row">
           <ProfileAvatar
@@ -58,7 +61,9 @@ export function PinStep({ profile }: PinStepProps) {
             serverUrl={serverUrl ?? ''}
           />
           <div className="txt">
-            <span className="t-title">{profile.displayName}</span>
+            <span className="t-title">
+              <bdi>{profile.displayName}</bdi>
+            </span>
             <span className="t-micro muted">{t('pin.profilePin')}</span>
           </div>
         </div>

@@ -19,6 +19,7 @@ export interface SheetProps {
 export function Sheet({ open, title, onClose, children, footer, labelledBy }: SheetProps) {
   const { t } = useI18n()
   const sheetRef = useRef<HTMLElement | null>(null)
+  const portalRef = useRef<HTMLDivElement | null>(null)
   const onCloseRef = useRef(onClose)
   const generatedId = useId()
   const titleId = labelledBy ?? generatedId
@@ -31,6 +32,21 @@ export function Sheet({ open, title, onClose, children, footer, labelledBy }: Sh
     if (!open) return
     const sheet = sheetRef.current
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const layer = portalRef.current
+    const marked: Array<{ element: HTMLElement; ariaHidden: string | null; inert: boolean }> = []
+    if (layer) {
+      for (const child of Array.from(document.body.children)) {
+        if (child === layer || !(child instanceof HTMLElement)) continue
+        if (['SCRIPT', 'STYLE', 'LINK', 'META'].includes(child.tagName)) continue
+        marked.push({
+          element: child,
+          ariaHidden: child.getAttribute('aria-hidden'),
+          inert: child.hasAttribute('inert'),
+        })
+        child.setAttribute('aria-hidden', 'true')
+        child.setAttribute('inert', '')
+      }
+    }
     if (sheet) {
       const body = sheet.querySelector<HTMLElement>('.sheet-body')
       const firstField = body?.querySelector<HTMLElement>(
@@ -81,6 +97,11 @@ export function Sheet({ open, title, onClose, children, footer, labelledBy }: Sh
     return () => {
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
+      for (const entry of marked) {
+        if (entry.ariaHidden === null) entry.element.removeAttribute('aria-hidden')
+        else entry.element.setAttribute('aria-hidden', entry.ariaHidden)
+        if (!entry.inert) entry.element.removeAttribute('inert')
+      }
       if (previous?.isConnected) previous.focus()
     }
   }, [open])
@@ -88,7 +109,7 @@ export function Sheet({ open, title, onClose, children, footer, labelledBy }: Sh
   if (!open) return null
 
   return createPortal(
-    <>
+    <div ref={portalRef} className="sheet-layer">
       <div className="scrim" aria-hidden="true" onClick={onClose} />
       <section
         ref={sheetRef}
@@ -100,17 +121,19 @@ export function Sheet({ open, title, onClose, children, footer, labelledBy }: Sh
       >
         <div className="sheet-handle" aria-hidden="true" />
         <div className="sheet-title-row">
-          <h2 className="sheet-title" id={titleId}>
+          <h2 className="t-title sheet-title" id={titleId}>
             {title}
           </h2>
-          <Button variant="text" onClick={onClose}>
+          <Button variant="text" className="sheet-close" onClick={onClose}>
             {t('sheet.close')}
           </Button>
         </div>
-        <div className="sheet-body">{children}</div>
+        <div className="sheet-body" tabIndex={0}>
+          {children}
+        </div>
         {footer ? <div className="sheet-footer">{footer}</div> : null}
       </section>
-    </>,
+    </div>,
     document.body,
   )
 }

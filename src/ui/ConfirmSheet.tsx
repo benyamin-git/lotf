@@ -38,9 +38,7 @@ export function ConfirmSheet({
         </div>
       }
     >
-      <p className="t-body body-text" style={{ margin: 0 }}>
-        {body}
-      </p>
+      <p className="t-body body-text confirm-body">{body}</p>
     </Sheet>
   )
 }

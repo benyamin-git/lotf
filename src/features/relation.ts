@@ -31,6 +31,20 @@ export function balanceTone(amount: number): Tone {
   return 'muted'
 }
 
+// Relays a member's overall balance to a one-word tag relative to that member.
+export function relationFromBalance(amount: number): RelationDirection {
+  if (amount < 0) return 'owes'
+  if (amount > 0) return 'owed'
+  return 'settled'
+}
+
+// Hero balance value tone: positive uses the accent, negative uses loss, zero stays quiet.
+export function balanceValueClass(amount: number): 'accent-value' | 'loss' | 'muted' {
+  if (amount > 0) return 'accent-value'
+  if (amount < 0) return 'loss'
+  return 'muted'
+}
+
 export function displayNameOrRemoved(displayName: string | null, removedLabel: string): string {
   return displayName ?? removedLabel
 }

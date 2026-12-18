@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { SelectField } from './SelectField'
+import { SelectField } from '../ui/SelectField'
 
 const OPTIONS = [
   { value: 'sara', label: 'Sara' },
@@ -22,14 +22,15 @@ function setup(overrides: Partial<ComponentProps<typeof SelectField>> = {}) {
       {...overrides}
     />,
   )
-  const trigger = screen.getByRole('button', { name: /To/ })
+  const trigger = screen.getByRole('combobox', { name: /To/ })
   return { onChange, trigger, ...result }
 }
 
 describe('SelectField', () => {
-  it('renders a custom trigger, not a native select', () => {
+  it('renders a custom combobox trigger, not a native select', () => {
     const { container, trigger } = setup()
     expect(container.querySelector('select')).toBeNull()
+    expect(trigger).toHaveAttribute('role', 'combobox')
     expect(trigger).toHaveAttribute('aria-haspopup', 'listbox')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveAttribute('aria-labelledby', 'to-label to-value')
@@ -41,7 +42,9 @@ describe('SelectField', () => {
     const { onChange, trigger, container } = setup()
     await user.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(trigger).toHaveAttribute('aria-controls', 'to-listbox')
     const listbox = screen.getByRole('listbox')
+    expect(listbox).toHaveAttribute('id', 'to-listbox')
     expect(listbox).toBeInTheDocument()
     expect(container.contains(listbox)).toBe(false)
     expect(document.body.contains(listbox)).toBe(true)

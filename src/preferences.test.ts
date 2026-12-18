@@ -3,9 +3,11 @@ import {
   clearProfileSession,
   clearSession,
   readFontMode,
+  readGlassMode,
   readLanguage,
   readSession,
   saveFontMode,
+  saveGlassMode,
   saveLanguage,
   saveSession,
 } from './preferences'
@@ -29,15 +31,29 @@ describe('language and font preferences', () => {
   it('persists valid values and ignores invalid stored values', () => {
     saveLanguage('fa')
     saveFontMode('system')
+    saveGlassMode('off')
     expect(localStorage.getItem('lotf.language')).toBe('fa')
     expect(localStorage.getItem('lotf.font')).toBe('system')
+    expect(localStorage.getItem('lotf.glass')).toBe('off')
     expect(readLanguage()).toBe('fa')
     expect(readFontMode()).toBe('system')
+    expect(readGlassMode()).toBe('off')
 
     localStorage.setItem('lotf.language', 'fr')
     localStorage.setItem('lotf.font', 'serif')
+    localStorage.setItem('lotf.glass', 'frosted')
     expect(readLanguage()).toBe('en')
     expect(readFontMode()).toBe('app')
+    expect(readGlassMode()).toBe('on')
+  })
+
+  it('defaults glass effects to on and round-trips off', () => {
+    localStorage.clear()
+    expect(readGlassMode()).toBe('on')
+    saveGlassMode('off')
+    expect(readGlassMode()).toBe('off')
+    saveGlassMode('on')
+    expect(readGlassMode()).toBe('on')
   })
 })
 
@@ -116,6 +132,7 @@ describe('session preferences', () => {
     })
     expect(readLanguage()).toBe('en')
     expect(readFontMode()).toBe('app')
+    expect(readGlassMode()).toBe('on')
     expect(readSession()).toEqual({
       serverUrl: null,
       deviceToken: null,
@@ -124,6 +141,7 @@ describe('session preferences', () => {
     })
     expect(() => saveLanguage('fa')).not.toThrow()
     expect(() => saveFontMode('system')).not.toThrow()
+    expect(() => saveGlassMode('off')).not.toThrow()
     expect(() =>
       saveSession({
         serverUrl: 'https://x.example',

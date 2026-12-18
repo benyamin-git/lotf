@@ -17,7 +17,7 @@ export function LanguageStep({ onNext }: LanguageStepProps) {
     return (
       <button
         type="button"
-        className={`select-card${isSelected ? ' selected' : ''}`}
+        className={`select-card glass-sub${isSelected ? ' selected' : ''}`}
         aria-pressed={isSelected}
         onClick={() => setSelected(code)}
       >
@@ -40,7 +40,7 @@ export function LanguageStep({ onNext }: LanguageStepProps) {
           <h1 className="t-display">{en['language.title']}</h1>
           <p className="t-prose muted">{en['language.subtitle']}</p>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="choice-list">
           {card('en', en['language.english'])}
           {card('fa', en['language.farsi'], true)}
         </div>

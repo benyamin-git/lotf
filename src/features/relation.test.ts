@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { balanceTone, displayNameOrRemoved, relationKey, relationTone } from './relation'
+import {
+  balanceTone,
+  balanceValueClass,
+  displayNameOrRemoved,
+  relationFromBalance,
+  relationKey,
+  relationTone,
+} from './relation'
 
 describe('relation helpers', () => {
   it('maps relation directions to one-word dictionary keys and tones', () => {
@@ -15,6 +22,18 @@ describe('relation helpers', () => {
     expect(balanceTone(-200)).toBe('loss')
     expect(balanceTone(150)).toBe('profit')
     expect(balanceTone(0)).toBe('muted')
+  })
+
+  it('derives the one-word tag from the balance shown beside it', () => {
+    expect(relationFromBalance(-200)).toBe('owes')
+    expect(relationFromBalance(150)).toBe('owed')
+    expect(relationFromBalance(0)).toBe('settled')
+  })
+
+  it('keeps zero neutral and uses loss for negative hero balances', () => {
+    expect(balanceValueClass(50)).toBe('accent-value')
+    expect(balanceValueClass(-200)).toBe('loss')
+    expect(balanceValueClass(0)).toBe('muted')
   })
 
   it('uses the neutral removed label for absent names', () => {

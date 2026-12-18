@@ -49,25 +49,28 @@ export function GroupCodeStep({ onNext }: GroupCodeStepProps) {
           label={t('groupCode.label')}
           error={errorKey ? t(errorKey) : null}
         >
-          <input
-            id="wizard-group-code"
-            className={`input glass-field${errorKey ? ' invalid' : ''}`}
-            type="text"
-            autoComplete="off"
-            spellCheck={false}
-            value={code}
-            aria-invalid={errorKey ? true : undefined}
-            onChange={(event) => {
-              setCode(event.target.value)
-              if (errorKey) setErrorKey(null)
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                void submit()
-              }
-            }}
-          />
+          {({ describedBy, invalid }) => (
+            <input
+              id="wizard-group-code"
+              className={`input glass-field${invalid ? ' invalid' : ''}`}
+              type="text"
+              autoComplete="off"
+              spellCheck={false}
+              value={code}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              onChange={(event) => {
+                setCode(event.target.value)
+                if (errorKey) setErrorKey(null)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  void submit()
+                }
+              }}
+            />
+          )}
         </Field>
       </div>
       <div className="wizard-foot">

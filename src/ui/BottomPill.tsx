@@ -13,7 +13,7 @@ const ITEMS: Array<{ to: string; labelKey: TranslationKey; Icon: typeof Home }> 
 export function BottomPill() {
   const { t } = useI18n()
   return (
-    <nav className="bottom-pill" aria-label={t('nav.main')}>
+    <nav className="bottom-pill glass-panel glass-chrome" aria-label={t('nav.main')}>
       {ITEMS.map(({ to, labelKey, Icon }) => (
         <NavLink
           key={to}

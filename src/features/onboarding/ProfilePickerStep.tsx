@@ -62,7 +62,7 @@ export function ProfilePickerStep({ onPick, onNew }: ProfilePickerStepProps) {
       ) : (
         <>
           {profiles.length > 0 ? (
-            <div className="group">
+            <div className="group glass-sub">
               {profiles.map((profile) => (
                 <button
                   key={profile.id}

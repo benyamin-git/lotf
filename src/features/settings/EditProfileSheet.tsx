@@ -215,7 +215,7 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
                   size="lg"
                 />
               ) : (
-                <span className="avatar lg" aria-hidden="true">
+                <span className="avatar lg glass-tile" aria-hidden="true">
                   •
                 </span>
               )}
@@ -226,6 +226,7 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
                   className="visually-hidden"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
+                  aria-label={t('settings.photoChoose')}
                   onChange={(event) => void handleFile(event)}
                 />
                 <Button
@@ -237,9 +238,9 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
                     ? t('settings.photoChange')
                     : t('settings.photoChoose')}
                 </Button>
-                <span className="helper">{t('settings.photoHelper')}</span>
               </div>
             </div>
+            <span className="helper">{t('settings.photoHelper')}</span>
             {photoError ? (
               <span className="field-error" role="alert">
                 {photoError}
@@ -252,18 +253,21 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
             helper={t('settings.nameHelper')}
             error={nameError}
           >
-            <input
-              id="edit-profile-name"
-              className={`input glass-field${nameError ? ' invalid' : ''}`}
-              type="text"
-              autoComplete="off"
-              value={displayName}
-              aria-invalid={nameError ? true : undefined}
-              onChange={(event) => {
-                setDisplayName(event.target.value)
-                if (nameError) setNameError(null)
-              }}
-            />
+            {({ describedBy, invalid }) => (
+              <input
+                id="edit-profile-name"
+                className={`input glass-field${invalid ? ' invalid' : ''}`}
+                type="text"
+                autoComplete="off"
+                value={displayName}
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                onChange={(event) => {
+                  setDisplayName(event.target.value)
+                  if (nameError) setNameError(null)
+                }}
+              />
+            )}
           </Field>
           <Field
             htmlFor="edit-profile-card"
@@ -271,19 +275,22 @@ export function EditProfileSheet({ open, onClose }: EditProfileSheetProps) {
             helper={t('settings.cardHelper')}
             error={cardError}
           >
-            <input
-              id="edit-profile-card"
-              className={`input glass-field num${cardError ? ' invalid' : ''}`}
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={formatCardNumber(cardDigits)}
-              aria-invalid={cardError ? true : undefined}
-              onChange={(event) => {
-                setCardDigits(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 16))
-                if (cardError) setCardError(null)
-              }}
-            />
+            {({ describedBy, invalid }) => (
+              <input
+                id="edit-profile-card"
+                className={`input glass-field num${invalid ? ' invalid' : ''}`}
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                value={formatCardNumber(cardDigits)}
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                onChange={(event) => {
+                  setCardDigits(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 16))
+                  if (cardError) setCardError(null)
+                }}
+              />
+            )}
           </Field>
           {formError ? (
             <span className="field-error" role="alert">

@@ -191,7 +191,7 @@ export function ProfileSwitcherSheet({
           <span className="t-micro muted">{t('loading')}</span>
         ) : (
           <>
-            <div className="group">
+            <div className="group glass-sub">
               {profiles.map((profile) => {
                 const isCurrent = profile.id === activeProfileId
                 return (
@@ -219,11 +219,13 @@ export function ProfileSwitcherSheet({
                       size="sm"
                     />
                     <span className="row-main">
-                      <span className="row-title">{profile.displayName}</span>
+                      <span className="row-title">
+                        <bdi>{profile.displayName}</bdi>
+                      </span>
                     </span>
                     <span className="row-trail">
                       {isCurrent ? (
-                        <span className="chip">{t('settings.switcherCurrent')}</span>
+                        <span className="chip glass-tint">{t('settings.switcherCurrent')}</span>
                       ) : (
                         <ChevronRight className="icon flip-rtl" aria-hidden="true" />
                       )}
@@ -262,7 +264,9 @@ export function ProfileSwitcherSheet({
               serverUrl={serverUrl ?? ''}
             />
             <div className="txt">
-              <span className="t-title">{selected.displayName}</span>
+              <span className="t-title">
+                <bdi>{selected.displayName}</bdi>
+              </span>
               <span className="t-micro muted">{t('pin.profilePin')}</span>
             </div>
           </div>
@@ -287,18 +291,21 @@ export function ProfileSwitcherSheet({
             helper={t('newProfile.nameHelper')}
             error={nameError}
           >
-            <input
-              id="switcher-new-name"
-              className={`input glass-field${nameError ? ' invalid' : ''}`}
-              type="text"
-              autoComplete="off"
-              value={newName}
-              aria-invalid={nameError ? true : undefined}
-              onChange={(event) => {
-                setNewName(event.target.value)
-                if (nameError) setNameError(null)
-              }}
-            />
+            {({ describedBy, invalid }) => (
+              <input
+                id="switcher-new-name"
+                className={`input glass-field${invalid ? ' invalid' : ''}`}
+                type="text"
+                autoComplete="off"
+                value={newName}
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                onChange={(event) => {
+                  setNewName(event.target.value)
+                  if (nameError) setNameError(null)
+                }}
+              />
+            )}
           </Field>
           <Field
             htmlFor="switcher-new-pin"
@@ -306,19 +313,22 @@ export function ProfileSwitcherSheet({
             helper={t('newProfile.pinHelper')}
             error={pinFieldError}
           >
-            <input
-              id="switcher-new-pin"
-              className={`input glass-field num${pinFieldError ? ' invalid' : ''}`}
-              type="password"
-              inputMode="numeric"
-              autoComplete="new-password"
-              value={newPin}
-              aria-invalid={pinFieldError ? true : undefined}
-              onChange={(event) => {
-                setNewPin(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 6))
-                if (pinFieldError) setPinFieldError(null)
-              }}
-            />
+            {({ describedBy, invalid }) => (
+              <input
+                id="switcher-new-pin"
+                className={`input glass-field num${invalid ? ' invalid' : ''}`}
+                type="password"
+                inputMode="numeric"
+                autoComplete="new-password"
+                value={newPin}
+                aria-describedby={describedBy}
+                aria-invalid={invalid || undefined}
+                onChange={(event) => {
+                  setNewPin(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 6))
+                  if (pinFieldError) setPinFieldError(null)
+                }}
+              />
+            )}
           </Field>
           {formError ? (
             <span className="field-error" role="alert">

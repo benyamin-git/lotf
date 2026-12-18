@@ -132,7 +132,7 @@ export function PhotoCardStep() {
                 alt={t('settings.avatarAlt', { name: displayName || t('member.removed') })}
               />
             ) : (
-              <span className="avatar lg" aria-hidden="true">
+              <span className="avatar lg glass-tile" aria-hidden="true">
                 {initial}
               </span>
             )}
@@ -143,6 +143,7 @@ export function PhotoCardStep() {
                 className="visually-hidden"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                aria-label={t('photoCard.choosePhoto')}
                 onChange={(event) => void handleFile(event)}
               />
               <Button
@@ -152,9 +153,9 @@ export function PhotoCardStep() {
               >
                 {photoPreview ? t('photoCard.changePhoto') : t('photoCard.choosePhoto')}
               </Button>
-              <span className="helper">{t('photoCard.photoHelper')}</span>
             </div>
           </div>
+          <span className="helper">{t('photoCard.photoHelper')}</span>
           {photoError ? (
             <span className="field-error" role="alert">
               {photoError}
@@ -167,19 +168,22 @@ export function PhotoCardStep() {
           helper={t('photoCard.cardHelper')}
           error={cardError}
         >
-          <input
-            id="wizard-card"
-            className={`input glass-field num${cardError ? ' invalid' : ''}`}
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            value={formatCardNumber(cardDigits)}
-            aria-invalid={cardError ? true : undefined}
-            onChange={(event) => {
-              setCardDigits(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 16))
-              if (cardError) setCardError(null)
-            }}
-          />
+          {({ describedBy, invalid }) => (
+            <input
+              id="wizard-card"
+              className={`input glass-field num${invalid ? ' invalid' : ''}`}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={formatCardNumber(cardDigits)}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              onChange={(event) => {
+                setCardDigits(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 16))
+                if (cardError) setCardError(null)
+              }}
+            />
+          )}
         </Field>
         {formError ? (
           <span className="field-error" role="alert">

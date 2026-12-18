@@ -20,6 +20,42 @@ describe('i18n dictionaries', () => {
     }
   })
 
+  it('keeps revised helper copy accurate and free of developer shorthand', () => {
+    expect(en['serverUrl.helper']).toContain('https://')
+    expect(en['serverUrl.helper']).toContain('localhost')
+    expect(fa['serverUrl.helper']).toContain('https://')
+    expect(fa['serverUrl.helper']).toContain('localhost')
+    expect(en['transfer.amountHelper']).toContain('Whole numbers only')
+    expect(en['transfer.amountHelper']).toContain('1 T = 1,000 toman')
+    expect(fa['transfer.amountHelper']).toContain('T')
+    expect(fa['transfer.amountHelper']).toContain('تومان')
+    expect(en['request.you']).toBe('{name} (you)')
+    expect(en['transfer.youOption']).toBe('{name} (you)')
+    expect(fa['request.you']).toBe('{name} (تو)')
+    expect(fa['transfer.youOption']).toBe('{name} (تو)')
+    expect(en['people.subtitle']).toBe('{count} others · relative to you')
+    expect(en['people.subtitleOne']).toBe('{count} other · relative to you')
+    expect(fa['people.subtitle']).toContain('{count}')
+    expect(en['settings.glassDescription']).toBe(
+      'Translucent panels over a soft backdrop. Turn off for flat, opaque surfaces.',
+    )
+    expect(en['settings.nameHelper'].endsWith('.')).toBe(true)
+    expect(fa['settings.nameHelper'].endsWith('.')).toBe(true)
+    expect(en['newProfile.pinHelper'].endsWith('.')).toBe(true)
+    expect(fa['newProfile.pinHelper'].endsWith('.')).toBe(true)
+    for (const key of [
+      'photoCard.photoHelper',
+      'photoCard.cardHelper',
+      'settings.photoHelper',
+      'settings.cardHelper',
+      'history.subtitle',
+      'settings.editProfile',
+    ] as const) {
+      expect(en[key]).not.toContain('·')
+      expect(fa[key]).not.toContain('·')
+    }
+  })
+
   it('uses the approved one-word relation tags and neutral removed label', () => {
     expect(en['relation.owes']).toBe('Owes')
     expect(en['relation.owed']).toBe('Owed')

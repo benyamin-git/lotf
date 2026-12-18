@@ -9,7 +9,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
   primary: 'btn-primary',
-  tonal: 'btn-tonal',
+  tonal: 'btn-tonal glass-tint',
   text: 'btn-text',
   'text-loss': 'btn-text btn-loss',
 }
@@ -21,7 +21,13 @@ export function Button({
   type = 'button',
   ...rest
 }: ButtonProps) {
-  const classes = ['btn', VARIANT_CLASS[variant], block ? 'btn-block' : '', className ?? '']
+  const classes = [
+    'btn',
+    'state-layer',
+    VARIANT_CLASS[variant],
+    block ? 'btn-block' : '',
+    className ?? '',
+  ]
     .filter(Boolean)
     .join(' ')
   return <button type={type} className={classes} {...rest} />

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 import { useI18n } from '../i18n'
+import { BrandMark } from './BrandMark'
 
 export interface AppHeaderProps {
   onAvatarClick?: () => void
@@ -13,7 +14,7 @@ export interface AppHeaderProps {
 export function AppHeader({ onAvatarClick, avatar, backTo, title }: AppHeaderProps) {
   const { t } = useI18n()
   return (
-    <header className="app-head">
+    <header className="app-head glass-panel glass-chrome glass-chrome-end">
       {backTo && title ? (
         <div className="head-left">
           <Link to={backTo} className="icon-btn" aria-label={t('nav.back')}>
@@ -24,9 +25,7 @@ export function AppHeader({ onAvatarClick, avatar, backTo, title }: AppHeaderPro
       ) : (
         <>
           <div className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              {t('brand.mark')}
-            </span>
+            <BrandMark />
             <span>{t('app.name')}</span>
           </div>
           <button
@@ -36,7 +35,7 @@ export function AppHeader({ onAvatarClick, avatar, backTo, title }: AppHeaderPro
             onClick={onAvatarClick}
           >
             {avatar ?? (
-              <span className="avatar sm" aria-hidden="true">
+              <span className="avatar sm glass-tile" aria-hidden="true">
                 •
               </span>
             )}

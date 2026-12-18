@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { useI18n } from '../../i18n'
+import { toLocaleDigits } from '../../lib/format'
+import { Backdrop } from '../../ui/Backdrop'
+import { BrandMark } from '../../ui/BrandMark'
 import { GroupCodeStep } from './GroupCodeStep'
 import { LanguageStep } from './LanguageStep'
 import { NewProfileStep } from './NewProfileStep'
@@ -16,12 +19,32 @@ export interface OnboardingWizardProps {
   start: 'language' | 'server' | 'profile'
 }
 
+const STEP_NUMBER: Record<Step, number> = {
+  language: 1,
+  server: 2,
+  code: 3,
+  profile: 4,
+  pin: 5,
+  newProfile: 5,
+  photo: 6,
+}
+
+const PROFILE_GATE_STEP: Partial<Record<Step, number>> = {
+  profile: 1,
+  pin: 2,
+  newProfile: 2,
+  photo: 3,
+}
+
 export function OnboardingWizard({ start }: OnboardingWizardProps) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [step, setStep] = useState<Step>(start)
   const [picked, setPicked] = useState<WizardProfile | null>(null)
 
   const canGoBack = step !== 'language' && step !== 'photo'
+  const isProfileGate = start === 'profile'
+  const totalSteps = isProfileGate ? 3 : 6
+  const currentStep = isProfileGate ? (PROFILE_GATE_STEP[step] ?? 1) : STEP_NUMBER[step]
 
   function goBack() {
     switch (step) {
@@ -46,24 +69,31 @@ export function OnboardingWizard({ start }: OnboardingWizardProps) {
 
   return (
     <div className="app-shell">
-      <div className="glass-backdrop" aria-hidden="true">
-        <div className="glass-backdrop-pool" />
-        <div className="glass-backdrop-vignette" />
-        <div className="glass-backdrop-noise" />
-      </div>
+      <Backdrop />
       <div className="wizard">
         <div className="wizard-top">
-          {canGoBack ? (
-            <button type="button" className="icon-btn" aria-label={t('nav.back')} onClick={goBack}>
-              <ArrowLeft className="icon flip-rtl" aria-hidden="true" strokeWidth={1.75} />
-            </button>
-          ) : null}
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              {t('brand.mark')}
-            </span>
-            <span>{t('app.name')}</span>
+          <div className="wizard-top-left">
+            {canGoBack ? (
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={t('nav.back')}
+                onClick={goBack}
+              >
+                <ArrowLeft className="icon flip-rtl" aria-hidden="true" strokeWidth={1.75} />
+              </button>
+            ) : null}
+            <div className="brand">
+              <BrandMark />
+              <span>{t('app.name')}</span>
+            </div>
           </div>
+          <span className="t-micro muted wizard-step">
+            {t('wizard.step', {
+              current: toLocaleDigits(currentStep, lang),
+              total: toLocaleDigits(totalSteps, lang),
+            })}
+          </span>
         </div>
         {step === 'language' ? <LanguageStep onNext={() => setStep('server')} /> : null}
         {step === 'server' ? <ServerUrlStep onNext={() => setStep('code')} /> : null}

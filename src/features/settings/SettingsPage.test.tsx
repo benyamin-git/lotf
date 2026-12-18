@@ -46,11 +46,12 @@ afterEach(() => {
   document.documentElement.lang = 'en'
   document.documentElement.dir = 'ltr'
   document.documentElement.dataset.font = 'app'
+  document.documentElement.dataset.glass = 'on'
   Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
 })
 
 describe('SettingsPage preferences', () => {
-  it('persists language and font choices live with no theme or glass controls', async () => {
+  it('persists language, font and glass choices live with no theme or accent controls', async () => {
     const user = userEvent.setup()
     render(
       <MemoryRouter initialEntries={['/settings']}>
@@ -66,7 +67,21 @@ describe('SettingsPage preferences', () => {
     await screen.findByText('Sara')
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
     expect(screen.getByText(`Lotf · v${__APP_VERSION__}`)).toBeInTheDocument()
-    expect(screen.queryByText(/theme|accent|glass/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/theme|accent/i)).not.toBeInTheDocument()
+
+    const glassSwitch = screen.getByRole('switch', { name: 'Glass effects' })
+    expect(glassSwitch).toHaveAttribute('aria-checked', 'true')
+    expect(glassSwitch).toHaveAccessibleDescription(
+      'Translucent panels over a soft backdrop. Turn off for flat, opaque surfaces.',
+    )
+    await user.click(glassSwitch)
+    expect(localStorage.getItem('lotf.glass')).toBe('off')
+    expect(document.documentElement.dataset.glass).toBe('off')
+    expect(glassSwitch).toHaveAttribute('aria-checked', 'false')
+    await user.click(glassSwitch)
+    expect(localStorage.getItem('lotf.glass')).toBe('on')
+    expect(document.documentElement.dataset.glass).toBe('on')
+    expect(glassSwitch).toHaveAttribute('aria-checked', 'true')
 
     await user.click(screen.getByRole('button', { name: 'فارسی' }))
     expect(localStorage.getItem('lotf.language')).toBe('fa')
@@ -103,7 +118,7 @@ describe('SettingsPage preferences', () => {
     )
     await screen.findByText('Sara')
     expect(screen.getByText('Offline')).toBeInTheDocument()
-    expect(screen.getByText('Saved data · reconnect to edit')).toBeInTheDocument()
+    expect(screen.getByText('Saved data. Reconnect to edit.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Edit profile/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Change PIN/ })).toBeDisabled()
   })

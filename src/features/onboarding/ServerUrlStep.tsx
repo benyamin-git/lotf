@@ -39,27 +39,30 @@ export function ServerUrlStep({ onNext }: ServerUrlStepProps) {
           helper={t('serverUrl.helper')}
           error={error}
         >
-          <input
-            id="wizard-server-url"
-            className={`input glass-field num${error ? ' invalid' : ''}`}
-            type="url"
-            dir="ltr"
-            inputMode="url"
-            autoComplete="off"
-            spellCheck={false}
-            value={value}
-            aria-invalid={error ? true : undefined}
-            onChange={(event) => {
-              setValue(event.target.value)
-              if (error) setError(null)
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                submit()
-              }
-            }}
-          />
+          {({ describedBy, invalid }) => (
+            <input
+              id="wizard-server-url"
+              className={`input glass-field num${invalid ? ' invalid' : ''}`}
+              type="url"
+              dir="ltr"
+              inputMode="url"
+              autoComplete="off"
+              spellCheck={false}
+              value={value}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              onChange={(event) => {
+                setValue(event.target.value)
+                if (error) setError(null)
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  submit()
+                }
+              }}
+            />
+          )}
         </Field>
       </div>
       <div className="wizard-foot">

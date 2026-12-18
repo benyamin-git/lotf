@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown } from 'lucide-react'
 
 export interface SelectOption {
   value: string
-  label: string
+  label: ReactNode
   leading?: ReactNode
 }
 
@@ -18,10 +18,31 @@ export interface SelectFieldProps {
   disabled?: boolean
 }
 
-interface MenuPosition {
-  top: number
+interface MenuPlacement {
   left: number
   width: number
+  maxHeight: number
+  top?: number
+  bottom?: number
+}
+
+function computePlacement(trigger: HTMLElement): MenuPlacement {
+  const rect = trigger.getBoundingClientRect()
+  const margin = 8
+  const gap = 4
+  const viewportWidth = window.innerWidth || 390
+  const viewportHeight = window.innerHeight || 844
+  const width = Math.round(rect.width) || 240
+  const left = Math.max(margin, Math.min(rect.left, viewportWidth - margin - width))
+  const below = viewportHeight - rect.bottom - gap - margin
+  const above = rect.top - gap - margin
+  const openAbove = below < 180 && above > below
+  return {
+    left,
+    width,
+    maxHeight: Math.max(96, Math.min(320, openAbove ? above : below)),
+    ...(openAbove ? { bottom: viewportHeight - rect.top + gap } : { top: rect.bottom + gap }),
+  }
 }
 
 export function SelectField({
@@ -34,27 +55,19 @@ export function SelectField({
 }: SelectFieldProps) {
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
-  const [menu, setMenu] = useState<MenuPosition>({ top: 0, left: 0, width: 0 })
+  const [placement, setPlacement] = useState<MenuPlacement | null>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const menuRef = useRef<HTMLUListElement | null>(null)
+  const labelId = `${id}-label`
+  const listboxId = `${id}-listbox`
   const selected = options.find((option) => option.value === value)
-
-  const updatePosition = useCallback(() => {
-    const trigger = triggerRef.current
-    if (!trigger) return
-    const rect = trigger.getBoundingClientRect()
-    const width = Math.round(rect.width) || 240
-    const viewportWidth = window.innerWidth || 390
-    const left = Math.max(8, Math.min(rect.left, viewportWidth - width - 8))
-    setMenu({ top: Math.round(rect.bottom + 4), left, width })
-  }, [])
+  const selectedIndex = options.findIndex((option) => option.value === value)
 
   const openMenu = useCallback(() => {
     if (disabled) return
-    const selectedIndex = options.findIndex((option) => option.value === value)
     setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0)
     setOpen(true)
-  }, [disabled, options, value])
+  }, [disabled, selectedIndex])
 
   const closeMenu = useCallback(() => {
     setOpen(false)
@@ -71,23 +84,41 @@ export function SelectField({
     [onChange, options],
   )
 
+  useLayoutEffect(() => {
+    if (!open) return
+    const trigger = triggerRef.current
+    if (!trigger) return
+    const update = () => setPlacement(computePlacement(trigger))
+    update()
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Node && menuRef.current?.contains(event.target)) return
+      update()
+    }
+    window.addEventListener('resize', update)
+    window.addEventListener('scroll', onScroll, true)
+    return () => {
+      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', onScroll, true)
+    }
+  }, [open])
+
   useEffect(() => {
     if (!open) return
-    updatePosition()
-    function onDocumentMouseDown(event: MouseEvent) {
-      const target = event.target as Node
-      if (menuRef.current?.contains(target) || triggerRef.current?.contains(target)) return
+    function onDocumentPointerDown(event: Event) {
+      const target = event.target
+      if (!(target instanceof Node)) return
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) {
+        return
+      }
       setOpen(false)
     }
-    document.addEventListener('mousedown', onDocumentMouseDown)
-    window.addEventListener('resize', updatePosition)
-    window.addEventListener('scroll', updatePosition, true)
+    document.addEventListener('pointerdown', onDocumentPointerDown)
+    document.addEventListener('mousedown', onDocumentPointerDown)
     return () => {
-      document.removeEventListener('mousedown', onDocumentMouseDown)
-      window.removeEventListener('resize', updatePosition)
-      window.removeEventListener('scroll', updatePosition, true)
+      document.removeEventListener('pointerdown', onDocumentPointerDown)
+      document.removeEventListener('mousedown', onDocumentPointerDown)
     }
-  }, [open, updatePosition])
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -105,6 +136,12 @@ export function SelectField({
         event.key === ' '
       ) {
         event.preventDefault()
+        if (options.length === 0) return
+        if (event.key === 'ArrowUp') {
+          setActiveIndex(selectedIndex >= 0 ? selectedIndex : options.length - 1)
+          setOpen(true)
+          return
+        }
         openMenu()
       }
       return
@@ -148,18 +185,19 @@ export function SelectField({
 
   return (
     <div className="field">
-      <span className="field-label" id={`${id}-label`}>
+      <label className="field-label" id={labelId} htmlFor={id}>
         {label}
-      </span>
+      </label>
       <button
         ref={triggerRef}
         id={id}
         type="button"
+        role="combobox"
         className="select-trigger glass-field"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-labelledby={`${id}-label ${id}-value`}
-        aria-controls={open ? `${id}-listbox` : undefined}
+        aria-labelledby={`${labelId} ${id}-value`}
+        aria-controls={open ? listboxId : undefined}
         aria-activedescendant={open ? `${id}-option-${activeIndex}` : undefined}
         disabled={disabled}
         onClick={() => (open ? closeMenu() : openMenu())}
@@ -171,15 +209,22 @@ export function SelectField({
         </span>
         <ChevronDown className="icon muted" aria-hidden="true" />
       </button>
-      {open
+      {open && placement
         ? createPortal(
             <ul
               ref={menuRef}
-              id={`${id}-listbox`}
+              id={listboxId}
               role="listbox"
               className="glass-panel glass-menu select-menu"
-              aria-labelledby={`${id}-label`}
-              style={{ top: menu.top, left: menu.left, width: menu.width }}
+              aria-labelledby={labelId}
+              style={{
+                left: placement.left,
+                top: placement.top,
+                bottom: placement.bottom,
+                width: placement.width,
+                maxHeight: placement.maxHeight,
+              }}
+              onMouseDown={(event) => event.preventDefault()}
             >
               {options.map((option, index) => {
                 const isSelected = option.value === value
@@ -191,6 +236,7 @@ export function SelectField({
                     role="option"
                     aria-selected={isSelected}
                     className={`select-option${isActive ? ' active' : ''}${isSelected ? ' selected' : ''}`}
+                    onPointerEnter={() => setActiveIndex(index)}
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => choose(index)}
                   >

@@ -1,5 +1,6 @@
 export type Language = 'en' | 'fa'
 export type FontMode = 'app' | 'system'
+export type GlassMode = 'on' | 'off'
 export type RelationDirection = 'owes' | 'owed' | 'settled'
 export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'cancelled'
 

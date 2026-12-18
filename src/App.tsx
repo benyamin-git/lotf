@@ -11,19 +11,10 @@ import { ProfilePage } from './features/profile/ProfilePage'
 import { ProfileSwitcherSheet } from './features/profiles/ProfileSwitcherSheet'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { useI18n } from './i18n'
+import { Backdrop } from './ui/Backdrop'
 import { ProfileAvatar } from './ui/ProfileAvatar'
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
-
-function Backdrop() {
-  return (
-    <div className="glass-backdrop" aria-hidden="true">
-      <div className="glass-backdrop-pool" />
-      <div className="glass-backdrop-vignette" />
-      <div className="glass-backdrop-noise" />
-    </div>
-  )
-}
 
 function SplashScreen() {
   const { t } = useI18n()

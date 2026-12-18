@@ -74,18 +74,21 @@ export function NewProfileStep({ onCreated }: NewProfileStepProps) {
           helper={t('newProfile.nameHelper')}
           error={nameError}
         >
-          <input
-            id="wizard-new-name"
-            className={`input glass-field${nameError ? ' invalid' : ''}`}
-            type="text"
-            autoComplete="off"
-            value={name}
-            aria-invalid={nameError ? true : undefined}
-            onChange={(event) => {
-              setName(event.target.value)
-              if (nameError) setNameError(null)
-            }}
-          />
+          {({ describedBy, invalid }) => (
+            <input
+              id="wizard-new-name"
+              className={`input glass-field${invalid ? ' invalid' : ''}`}
+              type="text"
+              autoComplete="off"
+              value={name}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              onChange={(event) => {
+                setName(event.target.value)
+                if (nameError) setNameError(null)
+              }}
+            />
+          )}
         </Field>
         <Field
           htmlFor="wizard-new-pin"
@@ -93,19 +96,22 @@ export function NewProfileStep({ onCreated }: NewProfileStepProps) {
           helper={t('newProfile.pinHelper')}
           error={pinError}
         >
-          <input
-            id="wizard-new-pin"
-            className={`input glass-field num${pinError ? ' invalid' : ''}`}
-            type="password"
-            inputMode="numeric"
-            autoComplete="new-password"
-            value={pin}
-            aria-invalid={pinError ? true : undefined}
-            onChange={(event) => {
-              setPin(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 6))
-              if (pinError) setPinError(null)
-            }}
-          />
+          {({ describedBy, invalid }) => (
+            <input
+              id="wizard-new-pin"
+              className={`input glass-field num${invalid ? ' invalid' : ''}`}
+              type="password"
+              inputMode="numeric"
+              autoComplete="new-password"
+              value={pin}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              onChange={(event) => {
+                setPin(normalizeDigits(event.target.value).replace(/\D/g, '').slice(0, 6))
+                if (pinError) setPinError(null)
+              }}
+            />
+          )}
         </Field>
         {formError ? (
           <span className="field-error" role="alert">

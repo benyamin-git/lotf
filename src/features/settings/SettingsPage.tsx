@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { Check, ChevronRight, Server } from 'lucide-react'
-import type { FontMode } from '../../../shared/types'
+import type { FontMode, GlassMode } from '../../../shared/types'
 import { useSession } from '../../app/SessionProvider'
 import { useOnline } from '../../data/useOnline'
 import { useI18n } from '../../i18n'
-import { readFontMode, saveFontMode } from '../../preferences'
+import { readFontMode, readGlassMode, saveFontMode, saveGlassMode } from '../../preferences'
 import { applyDocumentPreferences } from '../../theme/appInit'
 import { Chip } from '../../ui/Chip'
 import { ConfirmSheet } from '../../ui/ConfirmSheet'
 import { ProfileAvatar } from '../../ui/ProfileAvatar'
+import { ToggleField } from '../../ui/ToggleField'
 import { ChangePinSheet } from './ChangePinSheet'
 import { EditProfileSheet } from './EditProfileSheet'
 
@@ -18,6 +19,7 @@ export function SettingsPage() {
   const { t, lang, setLang } = useI18n()
   const { serverUrl, profileToken, activeProfile, forgetDevice, changeServer } = useSession()
   const [fontMode, setFontMode] = useState<FontMode>(() => readFontMode())
+  const [glassMode, setGlassMode] = useState<GlassMode>(() => readGlassMode())
   const [editOpen, setEditOpen] = useState(false)
   const [pinOpen, setPinOpen] = useState(false)
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null)
@@ -25,15 +27,19 @@ export function SettingsPage() {
 
   function chooseFont(next: FontMode) {
     saveFontMode(next)
-    applyDocumentPreferences(lang, next)
+    applyDocumentPreferences(lang, next, glassMode)
     setFontMode(next)
+  }
+
+  function chooseGlass(next: GlassMode) {
+    saveGlassMode(next)
+    applyDocumentPreferences(lang, fontMode, next)
+    setGlassMode(next)
   }
 
   return (
     <div className="settings-page">
-      <h1 className="t-heading" style={{ margin: 0 }}>
-        {t('settings.title')}
-      </h1>
+      <h1 className="t-heading page-title">{t('settings.title')}</h1>
       {offline ? (
         <section className="glass-sub offline-banner" aria-live="polite">
           <Chip tone="warning">{t('offline.title')}</Chip>
@@ -44,7 +50,7 @@ export function SettingsPage() {
         <div className="section-head">
           <span className="t-label">{t('settings.profileSection')}</span>
         </div>
-        <div className="group">
+        <div className="group glass-sub">
           <button
             type="button"
             className="row row-btn two-line"
@@ -61,7 +67,7 @@ export function SettingsPage() {
                 size="sm"
               />
             ) : (
-              <span className="avatar sm" aria-hidden="true">
+              <span className="avatar sm glass-tile" aria-hidden="true">
                 •
               </span>
             )}
@@ -86,7 +92,7 @@ export function SettingsPage() {
             <div className="choice-grid">
               <button
                 type="button"
-                className={`select-card compact${lang === 'en' ? ' selected' : ''}`}
+                className={`select-card glass-sub compact${lang === 'en' ? ' selected' : ''}`}
                 aria-pressed={lang === 'en'}
                 onClick={() => setLang('en')}
               >
@@ -95,7 +101,7 @@ export function SettingsPage() {
               </button>
               <button
                 type="button"
-                className={`select-card compact${lang === 'fa' ? ' selected' : ''}`}
+                className={`select-card glass-sub compact${lang === 'fa' ? ' selected' : ''}`}
                 aria-pressed={lang === 'fa'}
                 onClick={() => setLang('fa')}
               >
@@ -111,33 +117,43 @@ export function SettingsPage() {
             <div className="choice-grid">
               <button
                 type="button"
-                className={`select-card compact${fontMode === 'app' ? ' selected' : ''}`}
+                className={`select-card glass-sub font-card${fontMode === 'app' ? ' selected' : ''}`}
                 aria-pressed={fontMode === 'app'}
                 onClick={() => chooseFont('app')}
               >
-                <span className="choice-label">
-                  <span className="font-aa" aria-hidden="true">
-                    Aa
-                  </span>
-                  {t('settings.fontApp')}
+                <span className="font-sample app" aria-hidden="true">
+                  Aa 123
                 </span>
-                {fontMode === 'app' ? <Check className="icon check" aria-hidden="true" /> : null}
+                <span className="choice-label">
+                  <span>{t('settings.fontApp')}</span>
+                  {fontMode === 'app' ? <Check className="icon check" aria-hidden="true" /> : null}
+                </span>
               </button>
               <button
                 type="button"
-                className={`select-card compact${fontMode === 'system' ? ' selected' : ''}`}
+                className={`select-card glass-sub font-card${fontMode === 'system' ? ' selected' : ''}`}
                 aria-pressed={fontMode === 'system'}
                 onClick={() => chooseFont('system')}
               >
-                <span className="choice-label">
-                  <span className="font-aa" aria-hidden="true">
-                    Aa
-                  </span>
-                  {t('settings.fontSystem')}
+                <span className="font-sample system" aria-hidden="true">
+                  Aa 123
                 </span>
-                {fontMode === 'system' ? <Check className="icon check" aria-hidden="true" /> : null}
+                <span className="choice-label">
+                  <span>{t('settings.fontSystem')}</span>
+                  {fontMode === 'system' ? (
+                    <Check className="icon check" aria-hidden="true" />
+                  ) : null}
+                </span>
               </button>
             </div>
+          </div>
+          <div className="pref-block pref-divider">
+            <ToggleField
+              label={t('settings.glass')}
+              hint={t('settings.glassDescription')}
+              checked={glassMode === 'on'}
+              onChange={(checked) => chooseGlass(checked ? 'on' : 'off')}
+            />
           </div>
         </div>
       </section>
@@ -146,7 +162,7 @@ export function SettingsPage() {
         <div className="section-head">
           <span className="t-label">{t('settings.security')}</span>
         </div>
-        <div className="group">
+        <div className="group glass-sub">
           <button
             type="button"
             className="row row-btn"
@@ -168,9 +184,9 @@ export function SettingsPage() {
         <div className="section-head">
           <span className="t-label">{t('settings.server')}</span>
         </div>
-        <div className="group">
+        <div className="group glass-sub">
           <div className="row two-line">
-            <span className="row-icon">
+            <span className="row-icon glass-tile">
               <Server className="icon" aria-hidden="true" strokeWidth={1.75} />
             </span>
             <div className="row-main">

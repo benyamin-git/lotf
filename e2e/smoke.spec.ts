@@ -80,7 +80,7 @@ test('onboarding, navigation and preferences', async ({ page }) => {
 
   await page.getByRole('link', { name: 'People' }).click()
   await expect(page.getByRole('heading', { name: 'People' })).toBeVisible()
-  await expect(page.getByText('1 members · relative to you')).toBeVisible()
+  await expect(page.getByText('0 others · relative to you')).toBeVisible()
 
   await page.getByRole('link', { name: 'History' }).click()
   await expect(page.getByRole('heading', { name: 'History' })).toBeVisible()
@@ -146,10 +146,10 @@ test('ledger flows, third-party confirmations, reversals and axe checks', async 
   // Sara sends 100 T to Nima: immediate transfer.
   await page.getByRole('button', { name: 'Transfer' }).click()
   const transferDialog = page.getByRole('dialog', { name: 'Transfer' })
-  await expect(transferDialog.getByRole('button', { name: /^From/ })).toContainText('Sara (you)')
+  await expect(transferDialog.getByRole('combobox', { name: /^From/ })).toContainText('Sara (you)')
   await transferDialog.getByLabel('Amount').fill('100')
   await transferDialog.getByLabel('Note (optional)').fill('Concert ticket')
-  await transferDialog.getByRole('button', { name: /^To/ }).click()
+  await transferDialog.getByRole('combobox', { name: /^To/ }).click()
   await page.getByRole('option', { name: 'Nima' }).click()
   await transferDialog.getByRole('button', { name: 'Send transfer' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -160,7 +160,7 @@ test('ledger flows, third-party confirmations, reversals and axe checks', async 
   await expect(page.getByTestId('home-balance')).toContainText('+100 T')
   await page.getByRole('button', { name: 'Request' }).click()
   const requestDialog = page.getByRole('dialog', { name: 'Request' })
-  await expect(requestDialog.getByRole('button', { name: /^Request from/ })).toBeVisible()
+  await expect(requestDialog.getByRole('combobox', { name: /^Request from/ })).toBeVisible()
   await requestDialog.getByLabel('Amount').fill('50')
   await requestDialog.getByLabel('Note (optional)').fill('Taxi split')
   await requestDialog.getByRole('button', { name: 'Send request' }).click()
@@ -182,8 +182,8 @@ test('ledger flows, third-party confirmations, reversals and axe checks', async 
   // Third-party proposal cancelled by its creator (Sara).
   await page.getByRole('button', { name: 'Transfer' }).click()
   const cancelDialog = page.getByRole('dialog', { name: 'Transfer' })
-  await expect(cancelDialog.getByRole('button', { name: /^From/ })).toBeVisible()
-  await cancelDialog.getByRole('button', { name: /^From/ }).click()
+  await expect(cancelDialog.getByRole('combobox', { name: /^From/ })).toBeVisible()
+  await cancelDialog.getByRole('combobox', { name: /^From/ }).click()
   await page.getByRole('option', { name: 'Nima' }).click()
   await expect(
     cancelDialog.getByText(
@@ -204,8 +204,8 @@ test('ledger flows, third-party confirmations, reversals and axe checks', async 
   // Third-party proposal declined by From (Nima).
   await page.getByRole('button', { name: 'Transfer' }).click()
   const declineDialog = page.getByRole('dialog', { name: 'Transfer' })
-  await expect(declineDialog.getByRole('button', { name: /^From/ })).toBeVisible()
-  await declineDialog.getByRole('button', { name: /^From/ }).click()
+  await expect(declineDialog.getByRole('combobox', { name: /^From/ })).toBeVisible()
+  await declineDialog.getByRole('combobox', { name: /^From/ }).click()
   await page.getByRole('option', { name: 'Nima' }).click()
   await declineDialog.getByLabel('Amount').fill('15')
   await declineDialog.getByLabel('Note (optional)').fill('Decline me')
@@ -226,8 +226,8 @@ test('ledger flows, third-party confirmations, reversals and axe checks', async 
   await switchProfile(page, 'Sara', '1234')
   await page.getByRole('button', { name: 'Transfer' }).click()
   const confirmDialog = page.getByRole('dialog', { name: 'Transfer' })
-  await expect(confirmDialog.getByRole('button', { name: /^From/ })).toBeVisible()
-  await confirmDialog.getByRole('button', { name: /^From/ }).click()
+  await expect(confirmDialog.getByRole('combobox', { name: /^From/ })).toBeVisible()
+  await confirmDialog.getByRole('combobox', { name: /^From/ }).click()
   await page.getByRole('option', { name: 'Nima' }).click()
   await confirmDialog.getByLabel('Amount').fill('25')
   await confirmDialog.getByLabel('Note (optional)').fill('Dinner')

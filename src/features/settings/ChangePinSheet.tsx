@@ -88,49 +88,58 @@ export function ChangePinSheet({ open, onClose }: ChangePinSheetProps) {
       }
     >
       <Field htmlFor="change-pin-current" label={t('settings.currentPin')} error={currentError}>
-        <input
-          id="change-pin-current"
-          className={`input glass-field num${currentError ? ' invalid' : ''}`}
-          type="password"
-          inputMode="numeric"
-          autoComplete="current-password"
-          value={currentPin}
-          aria-invalid={currentError ? true : undefined}
-          onChange={(event) => {
-            setCurrentPin(digits(event.target.value))
-            if (currentError) setCurrentError(null)
-          }}
-        />
+        {({ describedBy, invalid }) => (
+          <input
+            id="change-pin-current"
+            className={`input glass-field num${invalid ? ' invalid' : ''}`}
+            type="password"
+            inputMode="numeric"
+            autoComplete="current-password"
+            value={currentPin}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(event) => {
+              setCurrentPin(digits(event.target.value))
+              if (currentError) setCurrentError(null)
+            }}
+          />
+        )}
       </Field>
       <Field htmlFor="change-pin-new" label={t('settings.newPin')} error={newError}>
-        <input
-          id="change-pin-new"
-          className={`input glass-field num${newError ? ' invalid' : ''}`}
-          type="password"
-          inputMode="numeric"
-          autoComplete="new-password"
-          value={newPin}
-          aria-invalid={newError ? true : undefined}
-          onChange={(event) => {
-            setNewPin(digits(event.target.value))
-            if (newError) setNewError(null)
-          }}
-        />
+        {({ describedBy, invalid }) => (
+          <input
+            id="change-pin-new"
+            className={`input glass-field num${invalid ? ' invalid' : ''}`}
+            type="password"
+            inputMode="numeric"
+            autoComplete="new-password"
+            value={newPin}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(event) => {
+              setNewPin(digits(event.target.value))
+              if (newError) setNewError(null)
+            }}
+          />
+        )}
       </Field>
       <Field htmlFor="change-pin-confirm" label={t('settings.confirmPin')} error={confirmError}>
-        <input
-          id="change-pin-confirm"
-          className={`input glass-field num${confirmError ? ' invalid' : ''}`}
-          type="password"
-          inputMode="numeric"
-          autoComplete="new-password"
-          value={confirmPin}
-          aria-invalid={confirmError ? true : undefined}
-          onChange={(event) => {
-            setConfirmPin(digits(event.target.value))
-            if (confirmError) setConfirmError(null)
-          }}
-        />
+        {({ describedBy, invalid }) => (
+          <input
+            id="change-pin-confirm"
+            className={`input glass-field num${invalid ? ' invalid' : ''}`}
+            type="password"
+            inputMode="numeric"
+            autoComplete="new-password"
+            value={confirmPin}
+            aria-describedby={describedBy}
+            aria-invalid={invalid || undefined}
+            onChange={(event) => {
+              setConfirmPin(digits(event.target.value))
+              if (confirmError) setConfirmError(null)
+            }}
+          />
+        )}
       </Field>
       {formError ? (
         <span className="field-error" role="alert">
