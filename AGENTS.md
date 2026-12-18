@@ -15,7 +15,7 @@ Approved mockups (2026-12-16): `docs/mockups/mockups.html`, shots in `docs/mocku
 - Ledger direction is debtor → creditor (`from` decreases, `to` increases); integer `T` only (1 T = 1,000 toman).
 - Profile photos are downscaled to ≤256 px WebP in the browser and uploaded as small retried base64 chunks (`POST /api/me/avatar/chunk` + `/api/me/avatar/complete`; shared constants in `shared/avatar.ts`); small images use `POST /api/me/avatar`. Storage uses R2 `lotf-avatars` when the `AVATARS` binding is configured; without R2 they fall back to the D1 `avatars` table (`0002_avatars.sql`), with staged upload rows in `avatar_chunks` (`0003_avatar_chunks.sql`).
 - Reversals are full opposite-direction entries with an optional note; one active/confirmed reversal per original; reversal entries cannot be reversed; declined/cancelled items disappear from the app while D1 audit rows stay.
-- Brand mark is the `L` / `ل` monogram tile placeholder.
+- Brand mark is two stacked opposite white arrows (⇄) on pure black (`#000` / `#fff`), source `public/logo.svg`.
 - Android wrapper is `dev.benyamin.lotf` with a dark edge-to-edge Material3 theme, black adaptive icon background, and the ClyTrade-style release keystore/signing flow.
 
 ## Commands and ports
@@ -24,7 +24,7 @@ Approved mockups (2026-12-16): `docs/mockups/mockups.html`, shots in `docs/mocku
 - Local Worker: `npm run dev:worker` → `http://127.0.0.1:7415` (registered as `lotf-api: 7415`; Vite proxies `/api`). Use `http://127.0.0.1:7414` as the wizard server URL during local dev.
 - Checks: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`.
 - Local D1: `npm run db:migrate:local`; local Worker tests use `npm run test:worker` (Cloudflare `@cloudflare/vitest-plugin` with an isolated D1 state).
-- Icons: `npm run icons` (PWA icons from `public/logo.svg`); `npm run icons:native` (`tauri icon` set under `src-tauri/icons/`). Copy the `src-tauri/icons/android` mipmaps into `src-tauri/gen/android/app/src/main/res` if native icons are regenerated.
+- Icons: `npm run icons` (PWA icons from `public/logo.svg` plus the safe-zone `scripts/icon-foreground.png` for Android); `npm run icons:native` (`tauri icon` via `scripts/icon-manifest.json`, updating `src-tauri/icons/` and the Android mipmaps in `src-tauri/gen/android/app/src/main/res`). Mirror the Android set into `src-tauri/icons/android` after regenerating.
 - Android builds are offloaded to GitHub Actions; do not run Gradle/APK builds locally. `npm run tauri info` is the local Tauri check.
 - Never deploy, push, create a release, or mutate GitHub/Cloudflare secrets without the owner's explicit approval for that action.
 

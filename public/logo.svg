@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect x="40" y="40" width="432" height="432" rx="104" fill="#7daeec"/>
-  <text x="256" y="362" text-anchor="middle" font-family="'JetBrains Mono', 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="296" font-weight="700" fill="#00284a">L</text>
+  <rect width="512" height="512" fill="#000"/>
+  <path fill="#fff" d="M64 145 H352 V108 L448 172 L352 236 V199 H64 Z"/>
+  <path fill="#fff" d="M64 340 L160 276 V313 H448 V367 H160 V404 Z"/>
 </svg>

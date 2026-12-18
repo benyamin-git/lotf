@@ -31,7 +31,7 @@
     "icons": "node scripts/generate-icons.mjs",
     "test:e2e": "playwright test",
     "tauri": "tauri",
-    "icons:native": "tauri icon public/icons/icon-512.png",
+    "icons:native": "tauri icon scripts/icon-manifest.json",
     "android:apk": "tauri android build --apk",
     "android:apk:debug": "tauri android build --apk --debug"
   },
