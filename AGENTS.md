@@ -23,8 +23,8 @@ Approved mockups (2026-12-16): `docs/mockups/mockups.html`, shots in `docs/mocku
 
 ## Commands and ports
 
-- Web dev server: `npm run dev` → `http://0.0.0.0:7414` (registered as `lotf: 7414` in `/srv/stacks/dashboard/html/config.yaml`).
-- Local Worker: `npm run dev:worker` → `http://127.0.0.1:7415` (registered as `lotf-api: 7415`; Vite proxies `/api`). Use `http://127.0.0.1:7414` as the wizard server URL during local dev.
+- Web dev server: `npm run dev` → `http://0.0.0.0:7414` (dashboard bookmark `lotf: 7414` in `/srv/stacks/dashboard/html/config.yaml`).
+- Local Worker: `npm run dev:worker` → `http://127.0.0.1:7415` (loopback-only API, tracked in `/srv/stacks/ports.yaml`, not a dashboard bookmark; Vite proxies `/api`). Use `http://127.0.0.1:7414` as the wizard server URL during local dev.
 - Checks: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`.
 - Local D1: `npm run db:migrate:local`; local Worker tests use `npm run test:worker` (Cloudflare `@cloudflare/vitest-plugin` with an isolated D1 state).
 - Icons: `npm run icons` (PWA icons from `public/logo.svg` plus the safe-zone `scripts/icon-foreground.png` for Android); `npm run icons:native` (`tauri icon` via `scripts/icon-manifest.json`, updating `src-tauri/icons/` and the Android mipmaps in `src-tauri/gen/android/app/src/main/res`). Mirror the Android set into `src-tauri/icons/android` after regenerating.

@@ -52,7 +52,7 @@ npm run dev:worker               # Worker on http://127.0.0.1:7415
 npm run dev                      # PWA on http://0.0.0.0:7414 (Vite proxies /api -> 7415)
 ```
 
-Open `http://127.0.0.1:7414` on a phone-sized viewport, use `http://127.0.0.1:7414` as the server URL (or `http://localhost:7414`), and enter the `GROUP_CODE` from `.dev.vars`. The local ports are registered in the home dashboard config as `lotf: 7414` and `lotf-api: 7415`.
+Open `http://127.0.0.1:7414` on a phone-sized viewport, use `http://127.0.0.1:7414` as the server URL (or `http://localhost:7414`), and enter the `GROUP_CODE` from `.dev.vars`. The web dev server is registered in the home dashboard config as `lotf: 7414`; the loopback-only Worker port `7415` is tracked in `/srv/stacks/ports.yaml`, not the dashboard bookmark list.
 
 ### Checks and tests
 
